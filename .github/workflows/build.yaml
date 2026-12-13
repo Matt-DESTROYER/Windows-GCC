@@ -41,5 +41,36 @@ jobs:
         gcc -print-file-name=libstdc++-6.dll
         gcc -print-file-name=libgcc_s_seh-1.dll
 
+        Write-Host "`n Runtime library locations"
+        where.exe libwinpthread-1.dll
+        where.exe libstdc++-6.dll
+        where.exe libgcc_s_seh-1.dll
+
+        Write-Host "`n Compiler dependencies"
+        objdump -p (Get-Command gcc).Source |
+          Select-String "DLL Name"
+        objdump -p (Get-Command g++).Source |
+          Select-String "DLL Name"
+
+        Write-Host "`n Compiled executable dependencies"
+        @'
+        #include <stdio.h>
+        int main(void) {
+          printf("Hello, world!");
+          return 0;
+        }
+        '@ > "./hello.c"
+        @'
+        #include <iostream.h>
+        int main() {
+          std::cout << "Hello, world!" << std::endl;
+          return 0;
+        }
+        '@ > "./hello.cpp"
+        gcc hello.c -o hello-c.exe
+        g++ hello.cpp -o hello-cpp.exe
+        objdump -p hello-c.exe | Select-String "DLL Name"
+        objdump -p hello-cpp.exe | Select-String "DLL Name"
+
     - name: Fetch
       run: python scripts/fetch.py
