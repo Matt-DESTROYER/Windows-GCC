@@ -48,8 +48,8 @@ jobs:
           --disable-sim \
           --disable-gprofng
 
-        make -j2
-        make install
+        make MAKEINFO=true -j2
+        make MAKEINFO=true install
 
     - name: Verify Binutils
       shell: pwsh
