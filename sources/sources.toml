@@ -1,9 +1,20 @@
-[gcc]
-type = "git"
-url = "https://gcc.gnu.org/git/gcc.git"
-branch = "releases/gcc-16"
 
-[binutils]
-type = "git"
-url = "https://sourceware.org/git/binutils-gdb.git"
-branch = "binutils-2_46-branch"
+version = 1
+
+[[source]]
+name = "gcc"
+repository = "https://gcc.gnu.org/git/gcc.git"
+ref = "releases/gcc-16.2.0"
+directory = "gcc"
+
+[[source]]
+name = "binutils"
+repository = "https://sourceware.org/git/binutils-gdb.git"
+ref = "binutils-2_47"
+directory = "binutils-gdb"
+
+[[source]]
+name = "mingw-w64"
+repository = "https://git.code.sf.net/p/mingw-w64/mingw-w64"
+ref = "v14.0.0"
+directory = "mingw-w64"
