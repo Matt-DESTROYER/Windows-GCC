@@ -80,12 +80,12 @@ jobs:
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
       with:
-        msystem: MINGW64
+        msystem: UCRT64
         update: true
         install: >-
           base-devel
-          mingw-w64-x86_64-toolchain
-          mingw-w64-x86_64-texinfo
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-texinfo
 
     - name: Build Binutils
       shell: msys2 {0}
