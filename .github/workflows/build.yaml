@@ -98,7 +98,7 @@ jobs:
       run: |
         mkdir -p build/binutils
         cd build/binutils
-        ../../work/sources/binutils-gdb/configure \
+        MAKEINFO=true ../../work/sources/binutils-gdb/configure \
           --build=x86_64-w64-mingw32 \
           --host=x86_64-w64-mingw32 \
           --target=x86_64-w64-mingw32 \
