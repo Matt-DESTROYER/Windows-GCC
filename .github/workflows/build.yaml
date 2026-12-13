@@ -79,3 +79,43 @@ jobs:
 
         ./dist/bin/ar.exe --help |
           Select-String "plugin"
+
+    
+    - name: Build MinGW-w64 Headers
+      shell: msys2 {0}
+      run: |
+        target=x86_64-w64-mingw32
+        sysroot="$PWD/../../dist/$target"
+
+        mkdir -p build/mingw-w64-headers
+        cd build/mingw-w64-headers
+
+        ../../work/sources/mingw-w64/mingw-w64-headers/configure \
+          --build=$target \
+          --host=$target \
+          --prefix="$sysroot" \
+          --enable-sdk=all \
+          --with-default-msvcrt=ucrt
+
+        make install
+
+    
+    - name: Verify MinGW-w64 Headers
+      shell: pwsh
+      run: |
+        $headers = "./dist/x86_64-w64-mingw32/include"
+
+        if (!(Test-Path "$headers/windows.h")) {
+          throw "Missing windows.h"
+        }
+
+        if (!(Test-Path "$headers/stdio.h")) {
+          throw "Missing stdio.h"
+        }
+
+        if (!(Test-Path "$headers/_mingw.h")) {
+          throw "Missing _mingw.h"
+        }
+
+        Write-Host "MinGW-w64 headers installed successfully."
+        Get-ChildItem $headers | Select-Object -First 20
