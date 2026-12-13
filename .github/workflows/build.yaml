@@ -61,14 +61,16 @@ jobs:
         }
         '@ > "./hello.c"
         @'
-        #include <iostream.h>
+        #include <iostream>
         int main() {
           std::cout << "Hello, world!" << std::endl;
           return 0;
         }
         '@ > "./hello.cpp"
         gcc hello.c -o hello-c.exe
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         g++ hello.cpp -o hello-cpp.exe
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         objdump -p hello-c.exe | Select-String "DLL Name"
         objdump -p hello-cpp.exe | Select-String "DLL Name"
 
