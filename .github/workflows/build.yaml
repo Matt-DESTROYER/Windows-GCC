@@ -51,7 +51,7 @@ jobs:
           --disable-werror \
           --disable-gdb \
           --disable-sim \
-          --disable-gprofng
+          --disable-gprofng \
           --enable-plugins \
           --with-system-zlib \
           --with-zstd=yes
