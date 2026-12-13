@@ -76,3 +76,44 @@ jobs:
 
     - name: Fetch
       run: python scripts/fetch.py
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: MINGW64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-x86_64-toolchain
+          mingw-w64-x86_64-texinfo
+
+    - name: Build Binutils
+      shell: msys2 {0}
+      run: |
+        mkdir -p build/binutils
+        cd build/binutils
+        ../../work/sources/binutils-gdb/configure \
+          --build=x86_64-w64-mingw32 \
+          --host=x86_64-w64-mingw32 \
+          --target=x86_64-w64-mingw32 \
+          --prefix="$PWD/../../dist" \
+          --disable-nls \
+          --disable-werror \
+          --disable-gdb \
+          --disable-sim \
+          --disable-gprofng
+
+        make -j2
+        make install
+
+    - name: Verify Binutils
+      shell: pwsh
+      run: |
+        Get-ChildItem ./dist/bin
+
+        ./dist/bin/objdump.exe --version
+        ./dist/bin/as.exe --version
+        ./dist/bin/ld.exe --version
+
+        objdump -p ./dist/bin/objdump.exe |
+          Select-String "DLL Name"
