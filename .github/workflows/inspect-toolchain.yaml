@@ -31,7 +31,7 @@ jobs:
     - name: Thread model
       shell: pwsh
       run: |
-        gcc -vv 2>&1 | Select-String "Thread model"
+        gcc -v 2>&1 | Select-String "Thread model"
 
     - name: Runtime libraries
       shell: pwsh
