@@ -28,3 +28,15 @@ jobs:
         gcc --version
         g++ --version
         ld --version
+
+        gcc -v
+        gcc -dumpmachine
+        gcc -print-search-dirs
+
+        Write-Host "`n Thread model:"
+        gcc -vv 2>&1 | Select-String "Thread model"
+
+        Write-Host "`n Runtime libraries"
+        gcc -print-file-name=libwinpthread-1.dll
+        gcc -print-file-name=libstdc++-6.dll
+        gcc -print-file-name=libgcc_s_seh-1.dll
