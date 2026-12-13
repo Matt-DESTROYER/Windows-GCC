@@ -74,6 +74,12 @@ jobs:
         objdump -p hello-c.exe | Select-String "DLL Name"
         objdump -p hello-cpp.exe | Select-String "DLL Name"
 
+    - name: Cache sources
+      uses: actions/cache@v6
+      with:
+        path: work/sources
+        key: windows-sources-${{ hashFiles('sources/sources.toml') }}
+
     - name: Fetch
       run: python scripts/fetch.py
 
