@@ -1,0 +1,80 @@
+name: Inspect toolchain
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 1
+        submodules: recursive
+
+    - name: Default versions
+      shell: pwsh
+      run: |
+        Get-Command gcc -ErrorAction SilentlyContinue
+        Get-Command g++ -ErrorAction SilentlyContinue
+        Get-Command ld -ErrorAction SilentlyContinue
+
+        gcc --version
+        g++ --version
+        ld --version
+
+        gcc -v
+        gcc -dumpmachine
+        gcc -print-search-dirs
+
+    - name: Thread model
+      shell: pwsh
+      run: |
+        gcc -vv 2>&1 | Select-String "Thread model"
+
+    - name: Runtime libraries
+      shell: pwsh
+      run: |
+        gcc -print-file-name=libwinpthread-1.dll
+        gcc -print-file-name=libstdc++-6.dll
+        gcc -print-file-name=libgcc_s_seh-1.dll
+
+    - name: Runtime library locations
+      shell: pwsh
+      run: |
+        where.exe libwinpthread-1.dll
+        where.exe libstdc++-6.dll
+        where.exe libgcc_s_seh-1.dll
+
+    - name: Compiler dependencies
+      shell: pwsh
+      run: |
+        objdump -p (Get-Command gcc).Source |
+          Select-String "DLL Name"
+        objdump -p (Get-Command g++).Source |
+          Select-String "DLL Name"
+
+    - name: Compiled executable dependencies
+      shell: pwsh
+      run: |
+        @'
+        #include <stdio.h>
+        int main(void) {
+          printf("Hello, world!");
+          return 0;
+        }
+        '@ > "./hello.c"
+        @'
+        #include <iostream>
+        int main() {
+          std::cout << "Hello, world!" << std::endl;
+          return 0;
+        }
+        '@ > "./hello.cpp"
+        gcc hello.c -o hello-c.exe
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        g++ hello.cpp -o hello-cpp.exe
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        objdump -p hello-c.exe | Select-String "DLL Name"
+        objdump -p hello-cpp.exe | Select-String "DLL Name"
