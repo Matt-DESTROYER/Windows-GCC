@@ -1,0 +1,9 @@
+[gcc]
+type = "git"
+url = "https://gcc.gnu.org/git/gcc.git"
+branch = "releases/gcc-16"
+
+[binutils]
+type = "git"
+url = "https://sourceware.org/git/binutils-gdb.git"
+branch = "binutils-2_46-branch"

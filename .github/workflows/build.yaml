@@ -1,0 +1,30 @@
+name: Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 1
+        submodules: recursive
+
+    - name: Inspect toolchain
+      shell: pwsh
+      run: |
+        Get-Command gcc -ErrorAction SilentlyContinue
+        Get-Command g++ -ErrorAction SilentlyContinue
+        Get-Command ld -ErrorAction SilentlyContinue
+
+        gcc --version
+        g++ --version
+        ld --version
