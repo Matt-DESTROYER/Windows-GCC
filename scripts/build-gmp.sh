@@ -21,7 +21,7 @@ echo 'int main(void) { return 0; }' |
 ./compiler-test.exe
 echo "Compiler test passed."
 
-if ! CC=gcc "$src/configure" \
+if ! CC=gcc CFLAGS="-std=gnu17" "$src/configure" \
 	--build="$target" \
 	--prefix="$prefix" \
 	--enable-static \
