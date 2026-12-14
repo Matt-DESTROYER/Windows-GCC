@@ -21,6 +21,9 @@ isl="$root/build/dependencies/install/isl"
 # use the tools we built
 export PATH="$root/build/install/binutils/bin:$PATH"
 
+cd "$src"
+./contrib/gcc_update --touch
+
 mkdir -p "$build"
 cd "$build"
 
