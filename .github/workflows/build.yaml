@@ -1,3 +1,4 @@
+
 name: Build
 
 on:
@@ -20,8 +21,9 @@ jobs:
         fetch-depth: 1
         submodules: recursive
 
-    - name: Cache sources
-      uses: actions/cache@v6
+    - name: Restore sources cache
+      id: sources-cache
+      uses: actions/cache/restore@v6
       with:
         path: work/sources
         key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
@@ -33,6 +35,13 @@ jobs:
 
     - name: Fetch
       run: python scripts/fetch.py
+
+    - name: Save sources cache
+      if: steps.sources-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: work/sources
+        key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
 
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
@@ -49,8 +58,9 @@ jobs:
           mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
 
-    - name: Cache binutils build
-      uses: actions/cache@v6
+    - name: Restore binutils build cache
+      id: binutils-cache
+      uses: actions/cache/restore@v6
       with:
         path: build/binutils
         key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
@@ -80,12 +90,20 @@ jobs:
         ./dist/bin/ar.exe --help |
           Select-String "plugin"
 
-    - name: Cache MinGW-w64 headers build
-      uses: actions/cache@v6
+    - name: Save binutils build cache
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/binutils
+        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
+
+    - name: Restore MinGW-w64 headers build cache
+      id: mingw-headers-cache
+      uses: actions/cache/restore@v6
       with:
         path: build/mingw-w64-headers
         key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh') }}
-    
+
     - name: Build MinGW-w64 headers
       shell: msys2 {0}
       run: bash scripts/build-mingw-w64-headers.sh
@@ -110,8 +128,16 @@ jobs:
         Write-Host "MinGW-w64 headers installed successfully."
         Get-ChildItem $headers | Select-Object -First 20
 
-    - name: Cache MinGW-w64 CRT build
-      uses: actions/cache@v6
+    - name: Save MinGW-w64 headers build cache
+      if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/mingw-w64-headers
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh') }}
+
+    - name: Restore MinGW-w64 CRT build cache
+      id: mingw-crt-cache
+      uses: actions/cache/restore@v6
       with:
         path: build/mingw-w64-crt
         key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
@@ -138,8 +164,16 @@ jobs:
         Write-Host "MinGW-w64 CRT libraries installed successfully."
         $libraries | Select-Object -First 30 Name
 
-    - name: Cache GCC dependencies
-      uses: actions/cache@v6
+    - name: Save MinGW-w64 CRT build cache
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/mingw-w64-crt
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
+
+    - name: Restore GCC dependencies cache
+      id: gcc-dependencies-cache
+      uses: actions/cache/restore@v6
       with:
         path: build/dependencies
         key: windows-gcc-dependencies-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
@@ -148,8 +182,16 @@ jobs:
       shell: msys2 {0}
       run: bash scripts/build-gcc-dependencies.sh
 
-    - name: Cache GCC build
-      uses: actions/cache@v6
+    - name: Save GCC dependencies cache
+      if: steps.gcc-dependencies-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies
+        key: windows-gcc-dependencies-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
+
+    - name: Restore GCC build cache
+      id: gcc-cache
+      uses: actions/cache/restore@v6
       with:
         path: build/gcc
         key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
@@ -158,6 +200,13 @@ jobs:
       shell: msys2 {0}
       run: bash scripts/build-gcc.sh
 
+    - name: Save GCC build cache
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/gcc
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
+
     - name: Upload build
       uses: actions/upload-artifact@v6
       with:
@@ -165,7 +214,7 @@ jobs:
         path: dist/
         if-no-files-found: error
         retention-days: 7
-    
+
   release:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
