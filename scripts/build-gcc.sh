@@ -45,7 +45,11 @@ rm -rf "$stage" "$install"
 	--enable-threads=win32 \
 	--disable-nls
 
-make -j2
+if ! make -j2; then
+	echo "=== Difference in generated tm.texi ==="
+	diff -u "$src/gcc/doc/tm.texi" "$build/gcc/gcc/tm.texi" || true
+	exit 1
+fi
 make install DESTDIR="$stage"
 
 mkdir -p "$install"
