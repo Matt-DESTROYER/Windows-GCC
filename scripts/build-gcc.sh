@@ -47,7 +47,7 @@ rm -rf "$stage" "$install"
 
 if ! make -j2; then
 	echo "=== Difference in generated tm.texi ==="
-	diff -u "$src/gcc/doc/tm.texi" "$build/gcc/gcc/tm.texi" || true
+	diff -u "$src/gcc/doc/tm.texi" "$build/gcc/tm.texi" || true
 	exit 1
 fi
 make install DESTDIR="$stage"
