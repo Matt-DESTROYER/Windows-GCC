@@ -22,7 +22,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Restore binutils build cache
+    - name: Restore binutils cache
       id: binutils-cache
       uses: actions/cache/restore@v6
       with:
@@ -61,25 +61,31 @@ jobs:
     - name: Verify binutils
       shell: pwsh
       run: |
-        Get-ChildItem ./build/install/binutils/bin/
+        $bin = "./build/install/binutils/bin"
 
-        ./build/install/binutils/bin/objdump.exe --version
-        ./build/install/binutils/bin/as.exe --version
-        ./build/install/binutils/bin/ld.exe --version
+        foreach ($tool in @("objdump.exe", "as.exe", "ld.exe", "ar.exe", "objcopy.exe")) {
+          if (!(Test-Path "$bin/$tool")) {
+            throw "Missing binutils executable: $tool"
+          }
+        }
 
-        ./build/install/binutils/bin/objdump.exe -p ./build/install/binutils/bin/objdump.exe |
+        & "$bin/objdump.exe" --version
+        & "$bin/as.exe" --version
+        & "$bin/ld.exe" --version
+
+        & "$bin/objdump.exe" -p "$bin/objdump.exe" |
           Select-String "DLL Name"
 
-        ./build/install/binutils/bin/objcopy.exe --help |
+        & "$bin/objcopy.exe" --help |
           Select-String "zstd"
 
-        ./build/install/binutils/bin/ld.exe --help |
+        & "$bin/ld.exe" --help |
           Select-String "plugin"
 
-        ./build/install/binutils/bin/ar.exe --help |
+        & "$bin/ar.exe" --help |
           Select-String "plugin"
 
-    - name: Save binutils build cache
+    - name: Save binutils cache
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
@@ -106,13 +112,13 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Restore MinGW-w64 headers build cache
+    - name: Restore MinGW-w64 headers cache
       id: mingw-headers-cache
       uses: actions/cache/restore@v6
       with:
         path: |
           build/mingw-w64-headers
-          dist/x86_64-w64-mingw32/include
+          build/install/mingw-w64-headers
         key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
 
     - name: Fetch MinGW-w64 source
@@ -139,37 +145,31 @@ jobs:
     - name: Verify MinGW-w64 headers
       shell: pwsh
       run: |
-        $headers = "./dist/x86_64-w64-mingw32/include"
+        $headers = "./build/install/mingw-w64-headers/include"
 
-        if (!(Test-Path "$headers/windows.h")) {
-          throw "Missing windows.h"
-        }
-
-        if (!(Test-Path "$headers/stdio.h")) {
-          throw "Missing stdio.h"
-        }
-
-        if (!(Test-Path "$headers/_mingw.h")) {
-          throw "Missing _mingw.h"
+        foreach ($header in @("windows.h", "stdio.h", "_mingw.h")) {
+          if (!(Test-Path "$headers/$header")) {
+            throw "Missing MinGW-w64 header: $header"
+          }
         }
 
         Write-Host "MinGW-w64 headers installed successfully."
         Get-ChildItem $headers | Select-Object -First 20
 
-    - name: Save MinGW-w64 headers build cache
+    - name: Save MinGW-w64 headers cache
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
         path: |
           build/mingw-w64-headers
-          dist/x86_64-w64-mingw32/include
+          build/install/mingw-w64-headers
         key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
 
     - name: Upload MinGW-w64 headers
       uses: actions/upload-artifact@v6
       with:
         name: windows-gcc-mingw-headers
-        path: dist/x86_64-w64-mingw32/include/
+        path: build/install/mingw-w64-headers/
         if-no-files-found: error
         retention-days: 1
 
@@ -459,13 +459,13 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Restore MinGW-w64 CRT build cache
+    - name: Restore MinGW-w64 CRT cache
       id: mingw-crt-cache
       uses: actions/cache/restore@v6
       with:
         path: |
           build/mingw-w64-crt
-          dist/x86_64-w64-mingw32
+          build/install/mingw-w64-crt
         key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
 
     - name: Fetch MinGW-w64 source
@@ -486,7 +486,7 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mingw-headers
-        path: dist/x86_64-w64-mingw32/include/
+        path: dist/x86_64-w64-mingw32/
 
     - name: Setup MSYS2
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
@@ -506,7 +506,7 @@ jobs:
     - name: Verify MinGW-w64 CRT
       shell: pwsh
       run: |
-        $lib = "./dist/x86_64-w64-mingw32/lib"
+        $lib = "./build/install/mingw-w64-crt/lib"
 
         if (!(Test-Path $lib)) {
           throw "Missing CRT library directory: $lib"
@@ -521,20 +521,20 @@ jobs:
         Write-Host "MinGW-w64 CRT libraries installed successfully."
         $libraries | Select-Object -First 30 Name
 
-    - name: Save MinGW-w64 CRT build cache
+    - name: Save MinGW-w64 CRT cache
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
         path: |
           build/mingw-w64-crt
-          dist/x86_64-w64-mingw32
+          build/install/mingw-w64-crt
         key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
 
     - name: Upload MinGW-w64 CRT
       uses: actions/upload-artifact@v6
       with:
         name: windows-gcc-mingw-crt
-        path: dist/x86_64-w64-mingw32/
+        path: build/install/mingw-w64-crt/
         if-no-files-found: error
         retention-days: 1
 
@@ -543,19 +543,19 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gcc:
-    needs: [binutils, mingw-crt, gmp, mpfr, mpc, isl]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl]
     runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
 
-    - name: Restore GCC build cache
+    - name: Restore GCC cache
       id: gcc-cache
       uses: actions/cache/restore@v6
       with:
         path: |
           build/gcc
-          dist
+          build/install/gcc
         key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh') }}
 
     - name: Fetch GCC source
@@ -570,6 +570,13 @@ jobs:
       with:
         name: windows-gcc-binutils
         path: build/install/binutils/
+
+    - name: Download MinGW-w64 headers
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-mingw-headers
+        path: dist/x86_64-w64-mingw32/
 
     - name: Download MinGW-w64 CRT
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -630,31 +637,33 @@ jobs:
     - name: Verify GCC
       shell: pwsh
       run: |
-        if (!(Test-Path "./dist/bin/gcc.exe")) {
+        $bin = "./build/install/gcc/bin"
+
+        if (!(Test-Path "$bin/gcc.exe")) {
           throw "Missing gcc.exe"
         }
 
-        if (!(Test-Path "./dist/bin/g++.exe")) {
+        if (!(Test-Path "$bin/g++.exe")) {
           throw "Missing g++.exe"
         }
 
-        ./dist/bin/gcc.exe --version
-        ./dist/bin/g++.exe --version
+        & "$bin/gcc.exe" --version
+        & "$bin/g++.exe" --version
 
-    - name: Save GCC build cache
+    - name: Save GCC cache
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
         path: |
           build/gcc
-          dist
+          build/install/gcc
         key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6
       with:
         name: windows-gcc-installed
-        path: dist/
+        path: build/install/gcc/
         if-no-files-found: error
         retention-days: 7
 
@@ -673,19 +682,13 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: build/install/binutils/
-
-    - name: Install binutils into distribution
-      shell: pwsh
-      run: |
-        New-Item -ItemType Directory -Force ./dist | Out-Null
-        Copy-Item ./build/install/binutils/* ./dist/ -Recurse -Force
+        path: dist/
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mingw-headers
-        path: dist/x86_64-w64-mingw32/include/
+        path: dist/x86_64-w64-mingw32/
 
     - name: Download MinGW-w64 CRT
       uses: actions/download-artifact@v6
