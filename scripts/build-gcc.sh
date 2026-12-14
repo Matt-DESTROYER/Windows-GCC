@@ -7,6 +7,7 @@ prefix="$root/dist"
 sysroot="$prefix/$target"
 src="$root/work/sources/gcc"
 build="$root/build/gcc"
+deps="$root/build/dependencies/install"
 
 # use the tools we built
 export PATH="$prefix/bin:$PATH"
@@ -21,6 +22,10 @@ cd "$build"
 	--prefix="$prefix" \
 	--with-sysroot="$sysroot" \
 	--with-native-system-header-dir=/include \
+	--with-gmp="$deps" \
+	--with-mpfr="$deps" \
+	--with-mpc="$deps" \
+	--with-isl="$deps" \
 	--enable-languages=c,c++ \
 	--disable-multilib \
 	--enable-threads=win32 \
