@@ -106,7 +106,7 @@ jobs:
         ./dist/bin/as.exe --version
         ./dist/bin/ld.exe --version
 
-        objdump -p ./dist/bin/objdump.exe |
+        ./dist/bin/objdump.exe -p ./dist/bin/objdump.exe |
           Select-String "DLL Name"
 
         ./dist/bin/objcopy.exe --help |
@@ -650,7 +650,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   package:
-    needs: [binutils, mingw-headers, mingw-crt, gcc]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc]
     runs-on: windows-latest
 
     steps:
