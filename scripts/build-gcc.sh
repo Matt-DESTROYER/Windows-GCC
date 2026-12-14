@@ -33,10 +33,10 @@ echo "=== Binutils executables ==="
 ls -l "$root/build/install/binutils/bin/"*ld*
 echo "=== PATH linker resolution ==="
 which ld
-which x86_64-w64-mingw32-ld
 echo "=== Bootstrap compiler linker resolution ==="
-"$build/prev-gcc/xg++" -print-prog-name=ld
-"$build/prev-gcc/xg++" -print-prog-name=collect2
+"$build/prev-gcc/xg++" -print-prog-name=ld || true
+"$build/prev-gcc/xg++" -print-prog-name=collect2 || true
+exit 1
 
 ../../work/sources/gcc/configure \
 	--build="$target" \
