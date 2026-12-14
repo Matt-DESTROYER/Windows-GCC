@@ -37,6 +37,12 @@ jobs:
           mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
 
+    - name: Cache Binutils Build
+      uses: actions/cache@v6
+      with:
+        path: build/binutils
+        key: windows-binutils-${{ hashFiles('sources/sources.toml', '.github/workflows/build.yaml') }}
+
     - name: Build Binutils
       shell: msys2 {0}
       run: |
