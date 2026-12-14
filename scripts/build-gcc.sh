@@ -29,7 +29,7 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
-"$src/configure" \
+../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \
 	--target="$target" \
