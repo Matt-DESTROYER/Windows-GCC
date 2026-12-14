@@ -1,4 +1,3 @@
-
 name: Build
 
 on:
@@ -12,7 +11,11 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # ---------------------------------------------------------------------------
+  # Fetch and distribute sources
+  # ---------------------------------------------------------------------------
+
+  sources:
     runs-on: windows-latest
 
     steps:
@@ -33,7 +36,7 @@ jobs:
       with:
         python-version: '3.13'
 
-    - name: Fetch
+    - name: Fetch sources
       run: python scripts/fetch.py
 
     - name: Save sources cache
@@ -42,6 +45,31 @@ jobs:
       with:
         path: work/sources
         key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
+
+    - name: Upload sources
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Binutils
+  # ---------------------------------------------------------------------------
+
+  binutils:
+    needs: sources
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
 
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
@@ -97,6 +125,40 @@ jobs:
         path: build/binutils
         key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
 
+    - name: Upload binutils
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-binutils
+        path: dist/bin/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # MinGW-w64 headers
+  # ---------------------------------------------------------------------------
+
+  mingw-headers:
+    needs: sources
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
     - name: Restore MinGW-w64 headers build cache
       id: mingw-headers-cache
       uses: actions/cache/restore@v6
@@ -135,6 +197,316 @@ jobs:
         path: build/mingw-w64-headers
         key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh') }}
 
+    - name: Upload MinGW-w64 headers
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-mingw-headers
+        path: dist/x86_64-w64-mingw32/include/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # GMP
+  # ---------------------------------------------------------------------------
+
+  gmp:
+    needs: sources
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Restore GMP cache
+      id: gmp-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/gmp
+        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+
+    - name: Build GMP
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-gmp.sh
+
+    - name: Verify GMP
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./build/dependencies/install/gmp/lib/libgmp.a")) {
+          throw "Missing GMP library"
+        }
+
+    - name: Save GMP cache
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/gmp
+        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+
+    - name: Upload GMP
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-gmp
+        path: build/dependencies/install/gmp/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # MPFR
+  # ---------------------------------------------------------------------------
+
+  mpfr:
+    needs: gmp
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+
+    - name: Download GMP
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-gmp
+        path: build/dependencies/install/gmp/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Restore MPFR cache
+      id: mpfr-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/mpfr
+        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+
+    - name: Build MPFR
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-mpfr.sh
+
+    - name: Verify MPFR
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./build/dependencies/install/mpfr/lib/libmpfr.a")) {
+          throw "Missing MPFR library"
+        }
+
+    - name: Save MPFR cache
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/mpfr
+        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+
+    - name: Upload MPFR
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-mpfr
+        path: build/dependencies/install/mpfr/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # ISL
+  # ---------------------------------------------------------------------------
+
+  isl:
+    needs: gmp
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+
+    - name: Download GMP
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-gmp
+        path: build/dependencies/install/gmp/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Restore ISL cache
+      id: isl-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/isl
+        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+
+    - name: Build ISL
+      if: steps.isl-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-isl.sh
+
+    - name: Verify ISL
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./build/dependencies/install/isl/lib/libisl.a")) {
+          throw "Missing ISL library"
+        }
+
+    - name: Save ISL cache
+      if: steps.isl-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/isl
+        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+
+    - name: Upload ISL
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-isl
+        path: build/dependencies/install/isl/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # MPC
+  # ---------------------------------------------------------------------------
+
+  mpc:
+    needs: [gmp, mpfr]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+
+    - name: Download GMP
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-gmp
+        path: build/dependencies/install/gmp/
+
+    - name: Download MPFR
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-mpfr
+        path: build/dependencies/install/mpfr/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Restore MPC cache
+      id: mpc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/mpc
+        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+
+    - name: Build MPC
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-mpc.sh
+
+    - name: Verify MPC
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./build/dependencies/install/mpc/lib/libmpc.a")) {
+          throw "Missing MPC library"
+        }
+
+    - name: Save MPC cache
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/mpc
+        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+
+    - name: Upload MPC
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-mpc
+        path: build/dependencies/install/mpc/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # MinGW-w64 CRT
+  # ---------------------------------------------------------------------------
+
+  mingw-crt:
+    needs: [binutils, mingw-headers]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-sources
+        path: work/sources/
+
+    - name: Download binutils
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-binutils
+        path: dist/bin/
+
+    - name: Download MinGW-w64 headers
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-mingw-headers
+        path: dist/x86_64-w64-mingw32/include/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
     - name: Restore MinGW-w64 CRT build cache
       id: mingw-crt-cache
       uses: actions/cache/restore@v6
@@ -171,81 +543,81 @@ jobs:
         path: build/mingw-w64-crt
         key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
 
-    - name: Restore GMP cache
-      id: gmp-cache
-      uses: actions/cache/restore@v6
+    - name: Upload MinGW-w64 CRT
+      uses: actions/upload-artifact@v6
       with:
-        path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+        name: windows-gcc-mingw-crt
+        path: dist/x86_64-w64-mingw32/
+        if-no-files-found: error
+        retention-days: 1
 
-    - name: Build GMP
-      if: steps.gmp-cache.outputs.cache-hit != 'true'
-      shell: msys2 {0}
-      run: bash scripts/build-gmp.sh
+  # ---------------------------------------------------------------------------
+  # GCC
+  # ---------------------------------------------------------------------------
 
-    - name: Save GMP cache
-      if: steps.gmp-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+  gcc:
+    needs: [binutils, mingw-crt, gmp, mpfr, mpc, isl]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download sources
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+        name: windows-gcc-sources
+        path: work/sources/
 
-    - name: Restore MPFR cache
-      id: mpfr-cache
-      uses: actions/cache/restore@v6
+    - name: Download binutils
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        name: windows-gcc-binutils
+        path: dist/bin/
 
-    - name: Build MPFR
-      if: steps.mpfr-cache.outputs.cache-hit != 'true'
-      shell: msys2 {0}
-      run: bash scripts/build-mpfr.sh
-
-    - name: Save MPFR cache
-      if: steps.mpfr-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+    - name: Download MinGW-w64 CRT
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        name: windows-gcc-mingw-crt
+        path: dist/x86_64-w64-mingw32/
 
-    - name: Restore MPC cache
-      id: mpc-cache
-      uses: actions/cache/restore@v6
+    - name: Download GMP
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+        name: windows-gcc-gmp
+        path: build/dependencies/install/gmp/
 
-    - name: Build MPC
-      if: steps.mpc-cache.outputs.cache-hit != 'true'
-      shell: msys2 {0}
-      run: bash scripts/build-mpc.sh
-
-    - name: Save MPC cache
-      if: steps.mpc-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+    - name: Download MPFR
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+        name: windows-gcc-mpfr
+        path: build/dependencies/install/mpfr/
 
-    - name: Restore ISL cache
-      id: isl-cache
-      uses: actions/cache/restore@v6
+    - name: Download MPC
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+        name: windows-gcc-mpc
+        path: build/dependencies/install/mpc/
 
-    - name: Build ISL
-      if: steps.isl-cache.outputs.cache-hit != 'true'
-      shell: msys2 {0}
-      run: bash scripts/build-isl.sh
-
-    - name: Save ISL cache
-      if: steps.isl-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+    - name: Download ISL
+      uses: actions/download-artifact@v6
       with:
-        path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+        name: windows-gcc-isl
+        path: build/dependencies/install/isl/
+
+    - name: Setup MSYS2
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          bison
+          flex
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-texinfo
+          mingw-w64-ucrt-x86_64-zlib
+          mingw-w64-ucrt-x86_64-zstd
+          mingw-w64-ucrt-x86_64-pkgconf
 
     - name: Restore GCC build cache
       id: gcc-cache
@@ -268,7 +640,71 @@ jobs:
     - name: Upload build
       uses: actions/upload-artifact@v6
       with:
+        name: windows-gcc-installed
+        path: dist/
+        if-no-files-found: error
+        retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Package final distribution
+  # ---------------------------------------------------------------------------
+
+  package:
+    needs: [binutils, mingw-headers, mingw-crt, gcc]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Download binutils
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-binutils
+        path: dist/bin/
+
+    - name: Download MinGW-w64 headers
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-mingw-headers
+        path: dist/x86_64-w64-mingw32/include/
+
+    - name: Download MinGW-w64 CRT
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-mingw-crt
+        path: dist/x86_64-w64-mingw32/
+
+    - name: Download GCC
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-installed
+        path: dist/
+
+    - name: Verify distribution
+      shell: pwsh
+      run: |
+        $required = @(
+          "./dist/bin/gcc.exe",
+          "./dist/bin/g++.exe",
+          "./dist/bin/as.exe",
+          "./dist/bin/ld.exe",
+          "./dist/x86_64-w64-mingw32/include/windows.h"
+        )
+
+        foreach ($path in $required) {
+          if (!(Test-Path $path)) {
+            throw "Missing distribution file: $path"
+          }
+        }
+
+        ./dist/bin/gcc.exe --version
+        ./dist/bin/g++.exe --version
+
+    - name: Upload build
+      uses: actions/upload-artifact@v6
+      with:
         name: windows-gcc-dist
         path: dist/
         if-no-files-found: error
         retention-days: 7
+
