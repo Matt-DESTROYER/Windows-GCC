@@ -30,8 +30,10 @@ jobs:
 
     - name: Package release
       shell: pwsh
+      env:
+        VERSION: ${{ github.event.workflow_run.head_branch }}
       run: |
-        $version = "${{ github.event.workflow_run.head_branch }}"
+        $version = $env:VERSION
         $archive = "Windows-GCC-$version-x86_64.zip"
 
         Compress-Archive `
