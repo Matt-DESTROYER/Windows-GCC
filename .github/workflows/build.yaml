@@ -97,6 +97,11 @@ jobs:
         ./dist/bin/ar.exe --help |
           Select-String "plugin"
 
+    - name: Cache MinGW-w64 headers build
+      uses: actions/cache@v6
+      with:
+        path: build/mingw-w64-headers
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', '.github/workflows/build.yaml') }}
     
     - name: Build MinGW-w64 headers
       shell: msys2 {0}
@@ -116,7 +121,6 @@ jobs:
 
         make install
 
-    
     - name: Verify MinGW-w64 headers
       shell: pwsh
       run: |
@@ -136,6 +140,12 @@ jobs:
 
         Write-Host "MinGW-w64 headers installed successfully."
         Get-ChildItem $headers | Select-Object -First 20
+
+    - name: Cache MinGW-w64 CRT build
+      uses: actions/cache@v6
+      with:
+        path: build/mingw-w64-crt
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', '.github/workflows/build.yaml') }}
 
     - name: Build MinGW-w64 CRT
       shell: msys2 {0}
