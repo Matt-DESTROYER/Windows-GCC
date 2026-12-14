@@ -4,7 +4,7 @@ set -euo pipefail
 target=x86_64-w64-mingw32
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-src="$root/work/sources/isl"
+src="$root/work/sources/isl-0.24"
 build="$root/build/dependencies/isl"
 prefix="$root/build/dependencies/install"
 

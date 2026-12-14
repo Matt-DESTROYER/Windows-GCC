@@ -4,7 +4,7 @@ set -euo pipefail
 target=x86_64-w64-mingw32
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-src="$root/work/sources/mpc"
+src="$root/work/sources/mpc-1.3.1"
 build="$root/build/dependencies/mpc"
 prefix="$root/build/dependencies/install"
 

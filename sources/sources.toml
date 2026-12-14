@@ -21,24 +21,24 @@ directory = "mingw-w64"
 
 [[source]]
 name = "gmp"
-repository = "https://github.com/gmp-mirror/gmp-6.3.git"
-ref = "6.3.0"
-directory = "gmp"
+url = "https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.3.0.tar.bz2"
+sha512 = "3b684c9bcb9ede2b7e54d0ba4c9764bfa17c20d4f3000017c553b6f1e135b536949580ff37341680c25dc236cfe0ba1db8cfdfe619ce013656189ef0871b89f8"
+directory = "gmp-6.3.0"
 
 [[source]]
 name = "mpfr"
-repository = "https://gitlab.inria.fr/mpfr/mpfr.git"
-ref = "4.2.2"
-directory = "mpfr"
+url = "https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-4.2.2.tar.bz2"
+sha512 = "0176e50808dcc07afbf5bc3e38bf9b7b21918e5f194aa0bfd860d99b00c470630aef149776c4be814a61c44269c3a5b9a4b0b1c0fcd4c9feb1459d8466452da8"
+directory = "mpfr-4.2.2"
 
 [[source]]
 name = "mpc"
-repository = "https://github.com/MPC-Mirror/mpc.git"
-ref = "1.3.1"
-directory = "mpc"
+url = "https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.3.1.tar.gz"
+sha512 = "4bab4ef6076f8c5dfdc99d810b51108ced61ea2942ba0c1c932d624360a5473df20d32b300fc76f2ba4aa2a97e1f275c9fd494a1ba9f07c4cb2ad7ceaeb1ae97"
+directory = "mpc-1.3.1"
 
 [[source]]
 name = "isl"
-repository = "https://github.com/Meinersbur/isl.git"
-ref = "isl-0.24"
-directory = "isl"
+url = "https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.24.tar.bz2"
+sha512 = "aab3bddbda96b801d0f56d2869f943157aad52a6f6e6a61745edd740234c635c38231af20bc3f1a08d416a5e973a90e18249078ed8e4ae2f1d5de57658738e95"
+directory = "isl-0.24"

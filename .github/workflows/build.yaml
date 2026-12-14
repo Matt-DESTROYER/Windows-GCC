@@ -24,7 +24,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: work/sources
-        key: windows-sources-${{ hashFiles('sources/sources.toml') }}
+        key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
 
     - name: Fetch
       run: python scripts/fetch.py
@@ -147,7 +147,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: build/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
 
     - name: Build GCC
       shell: msys2 {0}
