@@ -623,7 +623,7 @@ jobs:
           base-devel
           bison
           flex
-          mingw-w64-ucrt-x86_64-texinfo
+          mingw-w64-ucrt-x86_64-toolchain
           mingw-w64-ucrt-x86_64-zlib
           mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
