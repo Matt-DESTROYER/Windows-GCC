@@ -96,28 +96,29 @@ jobs:
         key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
 
     - name: Build binutils
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash scripts/build-binutils.sh
 
     - name: Verify binutils
       shell: pwsh
       run: |
-        Get-ChildItem ./dist/bin
+        Get-ChildItem ./build/install/binutils/bin/
 
-        ./dist/bin/objdump.exe --version
-        ./dist/bin/as.exe --version
-        ./dist/bin/ld.exe --version
+        ./build/install/binutils/bin/objdump.exe --version
+        ./build/install/binutils/bin/as.exe --version
+        ./build/install/binutils/bin/ld.exe --version
 
-        ./dist/bin/objdump.exe -p ./dist/bin/objdump.exe |
+        ./build/install/binutils/bin/objdump.exe -p ./build/install/binutils/bin/objdump.exe |
           Select-String "DLL Name"
 
-        ./dist/bin/objcopy.exe --help |
+        ./build/install/binutils/bin/objcopy.exe --help |
           Select-String "zstd"
 
-        ./dist/bin/ld.exe --help |
+        ./build/install/binutils/bin/ld.exe --help |
           Select-String "plugin"
 
-        ./dist/bin/ar.exe --help |
+        ./build/install/binutils/bin/ar.exe --help |
           Select-String "plugin"
 
     - name: Save binutils build cache
@@ -133,7 +134,7 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: build/install/binutils/bin/
+        path: build/install/binutils/
         if-no-files-found: error
         retention-days: 1
 
@@ -494,7 +495,7 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: build/install/binutils/bin/
+        path: build/install/binutils/
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6
@@ -576,7 +577,7 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: build/install/binutils/bin/
+        path: build/install/binutils/
 
     - name: Download MinGW-w64 CRT
       uses: actions/download-artifact@v6
@@ -660,11 +661,17 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Download binutils
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-binutils
+        path: build/install/binutils/
+
     - name: Install binutils into distribution
       shell: pwsh
       run: |
-        New-Item -ItemType Directory -Force ./dist/bin | Out-Null
-        Copy-Item ./build/install/binutils/bin/* ./dist/bin/ -Recurse -Force
+        New-Item -ItemType Directory -Force ./dist | Out-Null
+        Copy-Item ./build/install/binutils/* ./dist/ -Recurse -Force
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6

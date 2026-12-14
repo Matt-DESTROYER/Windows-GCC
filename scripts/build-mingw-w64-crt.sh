@@ -5,7 +5,7 @@ target=x86_64-w64-mingw32
 sysroot="$PWD/dist/$target"
 
 # use the tools we built
-export PATH="$PWD/dist/bin:$PATH"
+export PATH="$PWD/build/install/binutils/bin:$PATH"
 
 mkdir -p build/mingw-w64-crt
 cd build/mingw-w64-crt

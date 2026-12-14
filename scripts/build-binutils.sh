@@ -10,6 +10,8 @@ install="$PWD/build/install/binutils"
 mkdir -p build/binutils
 cd build/binutils
 
+rm -rf "$stage"
+
 MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--build="$target" \
 	--host="$target" \
