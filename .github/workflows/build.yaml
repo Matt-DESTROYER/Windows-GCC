@@ -700,6 +700,13 @@ jobs:
         name: windows-gcc-installed
         path: dist/
 
+    - name: Add MinGW sysroot layout
+      shell: pwsh
+      run: |
+        $sysroot = "./dist/x86_64-w64-mingw32"
+        New-Item -ItemType Directory -Force "$sysroot/mingw" | Out-Null
+        Copy-Item -Recurse -Force "$sysroot/include", "$sysroot/lib" "$sysroot/mingw/"
+
     - name: Verify distribution
       shell: pwsh
       run: |

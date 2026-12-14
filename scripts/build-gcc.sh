@@ -29,6 +29,10 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
+# GCC for MinGW searches <sysroot>/mingw/...
+mkdir -p "$sysroot/mingw"
+cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
+
 ../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \
