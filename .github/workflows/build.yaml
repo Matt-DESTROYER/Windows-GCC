@@ -26,6 +26,11 @@ jobs:
         path: work/sources
         key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
 
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+
     - name: Fetch
       run: python scripts/fetch.py
 
