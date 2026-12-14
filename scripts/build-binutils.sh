@@ -1,0 +1,24 @@
+#!/bin/bash
+
+target=x86_64-w64-mingw32
+sysroot="$PWD/dist/$target"
+
+mkdir -p build/binutils
+cd build/binutils
+
+MAKEINFO=true ../../work/sources/binutils-gdb/configure \
+	--build="$target" \
+	--host="$target" \
+	--target="$target" \
+	--prefix="$sysroot" \
+	--disable-nls \
+	--disable-werror \
+	--disable-gdb \
+	--disable-sim \
+	--disable-gprofng \
+	--enable-plugins \
+	--with-system-zlib \
+	--with-zstd=yes
+
+make MAKEINFO=true -j2
+make MAKEINFO=true install
