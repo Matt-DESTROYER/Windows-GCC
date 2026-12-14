@@ -305,6 +305,7 @@ def fetch_source(source: dict) -> None:
         checkout = Path(temporary) / "checkout"
 
         run_git(
+            "-c", "core.autocrlf=false",
             "clone",
             "--depth", "1",
             "--single-branch",
