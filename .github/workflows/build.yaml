@@ -185,6 +185,7 @@ jobs:
         update: true
         install: >-
           base-devel
+          m4
           mingw-w64-ucrt-x86_64-toolchain
 
     - name: Restore GMP cache
@@ -250,6 +251,7 @@ jobs:
         update: true
         install: >-
           base-devel
+          m4
           mingw-w64-ucrt-x86_64-toolchain
 
     - name: Restore MPFR cache
@@ -315,6 +317,7 @@ jobs:
         update: true
         install: >-
           base-devel
+          m4
           mingw-w64-ucrt-x86_64-toolchain
 
     - name: Restore ISL cache
@@ -386,6 +389,7 @@ jobs:
         update: true
         install: >-
           base-devel
+          m4
           mingw-w64-ucrt-x86_64-toolchain
 
     - name: Restore MPC cache
