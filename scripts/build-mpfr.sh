@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+
+target=x86_64-w64-mingw32
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+src="$root/work/sources/mpfr"
+build="$root/build/dependencies/mpfr"
+prefix="$root/build/dependencies/install"
+
+mkdir -p "$build"
+cd "$build"
+
+CC=gcc "$src/configure" \
+	--build="$target" \
+	--prefix="$prefix" \
+	--with-gmp="$prefix" \
+	--enable-static \
+	--disable-shared
+
+make -j"${JOBS:-2}"
+make install

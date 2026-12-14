@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 target=x86_64-w64-mingw32
 prefix="$PWD/dist"

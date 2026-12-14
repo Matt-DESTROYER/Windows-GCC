@@ -52,7 +52,7 @@ jobs:
 
     - name: Build binutils
       shell: msys2 {0}
-      run: sh scripts/build-binutils.sh
+      run: bash scripts/build-binutils.sh
 
     - name: Verify binutils
       shell: pwsh
@@ -83,7 +83,7 @@ jobs:
     
     - name: Build MinGW-w64 headers
       shell: msys2 {0}
-      run: sh scripts/build-mingw-w64-headers.sh
+      run: bash scripts/build-mingw-w64-headers.sh
 
     - name: Verify MinGW-w64 headers
       shell: pwsh
@@ -113,7 +113,7 @@ jobs:
 
     - name: Build MinGW-w64 CRT
       shell: msys2 {0}
-      run: sh scripts/build-mingw-w64-crt.sh
+      run: bash scripts/build-mingw-w64-crt.sh
 
     - name: Verify MinGW-w64 CRT
       shell: pwsh
@@ -132,6 +132,26 @@ jobs:
 
         Write-Host "MinGW-w64 CRT libraries installed successfully."
         $libraries | Select-Object -First 30 Name
+
+    - name: Cache GCC dependencies
+      uses: actions/cache@v6
+      with:
+        path: build/dependencies
+        key: windows-gcc-dependencies-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
+
+    - name: Build GCC dependencies
+      shell: msys2 {0}
+      run: bash scripts/build-gcc-dependencies.sh
+
+    - name: Cache GCC build
+      uses: actions/cache@v6
+      with:
+        path: build/gcc
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh') }}
+
+    - name: Build GCC
+      shell: msys2 {0}
+      run: bash scripts/build-gcc.sh
 
     - name: Upload build
       uses: actions/upload-artifact@v6
