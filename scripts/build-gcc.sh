@@ -46,14 +46,15 @@ rm -rf "$stage" "$install"
 	--disable-nls
 
 if ! make -j2; then
+	echo "=== libcody config.log ==="
+	if [[ -f "$build/libcody/config.log" ]]; then
+		tail -n 150 "$build/libcody/config.log"
+	else
+		echo "libcody config.log not found"
+	fi
+
 	echo "=== Missing GCC source input ==="
 	ls -l "$src/libcpp/include/line-map.h" || true
-
-	echo "=== Git tracking information ==="
-	git -C "$src" ls-files --stage libcpp/include/line-map.h
-
-	echo "=== gengtype input reference ==="
-	grep -n -F "line-map.h" "$build/gcc/gtyp-input.list" || true
 
 	exit 1
 fi
