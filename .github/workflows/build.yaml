@@ -91,7 +91,7 @@ jobs:
       shell: msys2 {0}
       run: |
         target=x86_64-w64-mingw32
-        sysroot="$PWD/../../dist/$target"
+        sysroot="$PWD/dist/$target"
 
         mkdir -p build/mingw-w64-headers
         cd build/mingw-w64-headers
