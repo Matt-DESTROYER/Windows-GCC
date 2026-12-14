@@ -11,11 +11,25 @@ prefix="$root/build/dependencies/install"
 mkdir -p "$build"
 cd "$build"
 
-CC=gcc "$src/configure" \
+echo "[TEMP] Compiler diagnostics"
+gcc --version
+gcc -dumpmachine
+
+echo 'int main(void) { return 0; }' |
+	gcc -x c - -o compiler-test.exe
+
+./compiler-test.exe
+echo "Compiler test passed."
+
+if ! CC=gcc "$src/configure" \
 	--build="$target" \
 	--prefix="$prefix" \
 	--enable-static \
-	--disable-shared
+	--disable-shared; then
+	echo "GMP configure failed. Showing config.log:"
+	tail -n 150 config.log
+	exit 1
+fi
 
 make -j"${JOBS:-2}"
 make install
