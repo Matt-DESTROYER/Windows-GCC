@@ -52,17 +52,23 @@ rm -rf "$stage" "$install"
 	--disable-nls
 
 if ! make -j2; then
-	echo "=== Stage 1 compiler ==="
-	"$build/gcc/xg++" -print-sysroot
+	echo "=== libcody config.log ==="
+	if [[ -f "$build/libcody/config.log" ]]; then
+		tail -n 200 "$build/libcody/config.log"
+	else
+		echo "libcody config.log not found"
+	fi
 
 	echo "=== Previous-stage compiler ==="
-	"$build/prev-gcc/xg++" -print-sysroot
-
-	echo "=== Stage 1 CRT resolution ==="
-	"$build/gcc/xg++" -print-file-name=crt2.o
-
-	echo "=== Previous-stage CRT resolution ==="
-	"$build/prev-gcc/xg++" -print-file-name=crt2.o
+	if [[ -f "$build/prev-gcc/xgcc.exe" ]]; then
+		"$build/prev-gcc/xgcc.exe" -print-sysroot || true
+		"$build/prev-gcc/xgcc.exe" -print-file-name=crt2.o || true
+	elif [[ -f "$build/prev-gcc/xgcc" ]]; then
+		"$build/prev-gcc/xgcc" -print-sysroot || true
+		"$build/prev-gcc/xgcc" -print-file-name=crt2.o || true
+	else
+		echo "Previous-stage xgcc not found"
+	fi
 
 	exit 1
 fi
