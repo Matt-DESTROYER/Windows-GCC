@@ -29,15 +29,6 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
-echo "=== Binutils executables ==="
-ls -l "$root/build/install/binutils/bin/"*ld*
-echo "=== PATH linker resolution ==="
-which ld
-echo "=== Bootstrap compiler linker resolution ==="
-"$build/prev-gcc/xg++" -print-prog-name=ld || true
-"$build/prev-gcc/xg++" -print-prog-name=collect2 || true
-exit 1
-
 ../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \
@@ -45,10 +36,16 @@ exit 1
 	--prefix="$prefix" \
 	--with-sysroot="$sysroot" \
 	--with-native-system-header-dir=/include \
+	--with-as="$root/build/install/binutils/bin/as.exe" \
+	--with-ld="$root/build/install/binutils/bin/ld.exe" \
+	--with-windres="$root/build/install/binutils/bin/windres.exe" \
+	--with-build-time-tools="$root/build/install/binutils/bin" \
 	--with-gmp="$gmp" \
 	--with-mpfr="$mpfr" \
 	--with-mpc="$mpc" \
 	--with-isl="$isl" \
+	--with-pkgversion="Windows-GCC" \
+	--with-bugurl="https://github.com/Matt-DESTROYER/Windows-GCC/issues" \
 	--enable-languages=c,c++ \
 	--disable-multilib \
 	--enable-threads=win32 \
