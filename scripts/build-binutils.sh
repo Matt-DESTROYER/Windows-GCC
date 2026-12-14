@@ -1,7 +1,8 @@
 #!/bin/bash
 
 target=x86_64-w64-mingw32
-sysroot="$PWD/dist/$target"
+prefix="$PWD/dist"
+sysroot="$prefix/$target"
 
 mkdir -p build/binutils
 cd build/binutils
@@ -10,7 +11,8 @@ MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--build="$target" \
 	--host="$target" \
 	--target="$target" \
-	--prefix="$sysroot" \
+	--prefix="$prefix" \
+	--with-sysroot="$sysroot" \
 	--disable-nls \
 	--disable-werror \
 	--disable-gdb \
