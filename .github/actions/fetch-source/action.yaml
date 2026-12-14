@@ -1,0 +1,27 @@
+name: Fetch source
+description: Restore or fetch one pinned source repository/archive.
+
+inputs:
+  source:
+    description: Source name from sources/sources.toml
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+
+    - name: Restore source cache
+      uses: actions/cache@v6
+      with:
+        path: work/sources
+        key: windows-source-${{ inputs.source }}-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
+
+    - name: Fetch source
+      shell: pwsh
+      env:
+        SOURCE_NAME: ${{ inputs.source }}
+      run: python scripts/fetch.py --only "$env:SOURCE_NAME"

@@ -12,64 +12,19 @@ permissions:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Fetch and distribute sources
-  # ---------------------------------------------------------------------------
-
-  sources:
-    runs-on: windows-latest
-
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 1
-        submodules: recursive
-
-    - name: Restore sources cache
-      id: sources-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: work/sources
-        key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
-
-    - name: Setup Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: '3.13'
-
-    - name: Fetch sources
-      run: python scripts/fetch.py
-
-    - name: Save sources cache
-      if: steps.sources-cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
-      with:
-        path: work/sources
-        key: windows-sources-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
-
-    - name: Upload sources
-      uses: actions/upload-artifact@v6
-      with:
-        name: windows-gcc-sources
-        path: work/sources/
-        if-no-files-found: error
-        retention-days: 1
-
-  # ---------------------------------------------------------------------------
   # Binutils
   # ---------------------------------------------------------------------------
 
   binutils:
-    needs: sources
     runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch Binutils source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: binutils
 
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
@@ -143,17 +98,15 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mingw-headers:
-    needs: sources
     runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch MinGW-w64 source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: mingw-w64
 
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
@@ -215,17 +168,15 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gmp:
-    needs: sources
     runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch GMP source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: gmp
 
     - name: Setup MSYS2
       uses: msys2/setup-msys2@v2
@@ -281,11 +232,10 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch MPFR source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: mpfr
 
     - name: Download GMP
       uses: actions/download-artifact@v6
@@ -347,11 +297,10 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch ISL source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: isl
 
     - name: Download GMP
       uses: actions/download-artifact@v6
@@ -413,11 +362,10 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch MPC source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: mpc
 
     - name: Download GMP
       uses: actions/download-artifact@v6
@@ -485,11 +433,10 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch MinGW-w64 source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: mingw-w64
 
     - name: Download binutils
       uses: actions/download-artifact@v6
@@ -567,11 +514,10 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download sources
-      uses: actions/download-artifact@v6
+    - name: Fetch GCC source
+      uses: ./.github/actions/fetch-source
       with:
-        name: windows-gcc-sources
-        path: work/sources/
+        source: gcc
 
     - name: Download binutils
       uses: actions/download-artifact@v6
@@ -718,4 +664,3 @@ jobs:
         path: dist/
         if-no-files-found: error
         retention-days: 7
-
