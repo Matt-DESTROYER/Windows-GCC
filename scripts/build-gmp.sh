@@ -21,6 +21,14 @@ echo 'int main(void) { return 0; }' |
 ./compiler-test.exe
 echo "Compiler test passed."
 
+echo "Checking GMP source directory:"
+ls -la "$src"
+
+if [[ ! -f "$src/gmp-h.in" ]]; then
+    echo "ERROR: GMP source is missing gmp-h.in"
+    exit 1
+fi
+
 if ! CC=gcc CFLAGS="-std=gnu17" "$src/configure" \
 	--build="$target" \
 	--prefix="$prefix" \
