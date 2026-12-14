@@ -6,7 +6,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/gmp-6.3.0"
 build="$root/build/dependencies/gmp"
-prefix="$root/build/dependencies/install"
+prefix="$root/build/dependencies/install/gmp"
 
 mkdir -p "$build"
 cd "$build"

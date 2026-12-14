@@ -13,8 +13,8 @@ prefix="$root/build/dependencies/install"
 
 # verify each static library
 for library in gmp mpfr mpc isl; do
-	if [[ ! -f "$prefix/lib/lib${library}.a" ]]; then
-		echo "Missing dependency library: lib${library}.a"
+	if [[ ! -f "$root/build/dependencies/install/$library/lib/lib$library.a" ]]; then
+		echo "Missing dependency library: lib$library.a"
 		exit 1
 	fi
 done

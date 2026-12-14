@@ -6,7 +6,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/isl-0.24"
 build="$root/build/dependencies/isl"
-prefix="$root/build/dependencies/install"
+prefix="$root/build/dependencies/install/isl"
+gmp_prefix="$root/build/dependencies/install/gmp"
 
 mkdir -p "$build"
 cd "$build"
@@ -15,7 +16,7 @@ CC=gcc "$src/configure" \
 	--build="$target" \
 	--prefix="$prefix" \
 	--with-int=gmp \
-	--with-gmp-prefix="$prefix" \
+	--with-gmp-prefix="$gmp_prefix" \
 	--enable-static \
 	--disable-shared
 

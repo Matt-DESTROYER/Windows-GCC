@@ -171,23 +171,81 @@ jobs:
         path: build/mingw-w64-crt
         key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
 
-    - name: Restore GCC dependencies cache
-      id: gcc-dependencies-cache
+    - name: Restore GMP cache
+      id: gmp-cache
       uses: actions/cache/restore@v6
       with:
-        path: build/dependencies
-        key: windows-gcc-dependencies-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
+        path: build/dependencies/install/gmp
+        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
 
-    - name: Build GCC dependencies
+    - name: Build GMP
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-gcc-dependencies.sh
+      run: bash scripts/build-gmp.sh
 
-    - name: Save GCC dependencies cache
-      if: steps.gcc-dependencies-cache.outputs.cache-hit != 'true'
+    - name: Save GMP cache
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: build/dependencies
-        key: windows-gcc-dependencies-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
+        path: build/dependencies/install/gmp
+        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+
+    - name: Restore MPFR cache
+      id: mpfr-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/mpfr
+        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+
+    - name: Build MPFR
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-mpfr.sh
+
+    - name: Save MPFR cache
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/mpfr
+        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+
+    - name: Restore MPC cache
+      id: mpc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/mpc
+        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+
+    - name: Build MPC
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-mpc.sh
+
+    - name: Save MPC cache
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/mpc
+        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+
+    - name: Restore ISL cache
+      id: isl-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/isl
+        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+
+    - name: Build ISL
+      if: steps.isl-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-isl.sh
+
+    - name: Save ISL cache
+      if: steps.isl-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/isl
+        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
 
     - name: Restore GCC build cache
       id: gcc-cache

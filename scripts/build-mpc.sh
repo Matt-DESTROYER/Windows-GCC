@@ -6,7 +6,9 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/mpc-1.3.1"
 build="$root/build/dependencies/mpc"
-prefix="$root/build/dependencies/install"
+prefix="$root/build/dependencies/install/mpc"
+gmp_prefix="$root/build/dependencies/install/gmp"
+mpfr_prefix="$root/build/dependencies/install/mpfr"
 
 mkdir -p "$build"
 cd "$build"
@@ -14,8 +16,8 @@ cd "$build"
 CC=gcc "$src/configure" \
 	--build="$target" \
 	--prefix="$prefix" \
-	--with-gmp="$prefix" \
-	--with-mpfr="$prefix" \
+	--with-gmp="$gmp_prefix" \
+	--with-mpfr="$mpfr_prefix" \
 	--enable-static \
 	--disable-shared
 

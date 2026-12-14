@@ -7,7 +7,11 @@ prefix="$root/dist"
 sysroot="$prefix/$target"
 src="$root/work/sources/gcc"
 build="$root/build/gcc"
-deps="$root/build/dependencies/install"
+
+gmp="$root/build/dependencies/install/gmp"
+mpfr="$root/build/dependencies/install/mpfr"
+mpc="$root/build/dependencies/install/mpc"
+isl="$root/build/dependencies/install/isl"
 
 # use the tools we built
 export PATH="$prefix/bin:$PATH"
@@ -22,10 +26,10 @@ cd "$build"
 	--prefix="$prefix" \
 	--with-sysroot="$sysroot" \
 	--with-native-system-header-dir=/include \
-	--with-gmp="$deps" \
-	--with-mpfr="$deps" \
-	--with-mpc="$deps" \
-	--with-isl="$deps" \
+	--with-gmp="$gmp" \
+	--with-mpfr="$mpfr" \
+	--with-mpc="$mpc" \
+	--with-isl="$isl" \
 	--enable-languages=c,c++ \
 	--disable-multilib \
 	--enable-threads=win32 \
