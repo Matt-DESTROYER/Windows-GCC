@@ -14,7 +14,7 @@ mpc="$root/build/dependencies/install/mpc"
 isl="$root/build/dependencies/install/isl"
 
 # use the tools we built
-export PATH="$prefix/bin:$PATH"
+export PATH="$root/build/install/binutils/bin:$PATH"
 
 mkdir -p "$build"
 cd "$build"

@@ -4,6 +4,8 @@ set -e
 target=x86_64-w64-mingw32
 prefix="$PWD/dist"
 sysroot="$prefix/$target"
+stage="$PWD/build/stage/binutils"
+install="$PWD/build/install/binutils"
 
 mkdir -p build/binutils
 cd build/binutils
@@ -24,4 +26,7 @@ MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--with-zstd=yes
 
 make MAKEINFO=true -j2
-make MAKEINFO=true install
+make MAKEINFO=true install DESTDIR="$stage"
+
+mkdir -p "$install"
+cp -a "$stage$prefix/." "$install/"

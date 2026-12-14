@@ -90,7 +90,9 @@ jobs:
       id: binutils-cache
       uses: actions/cache/restore@v6
       with:
-        path: build/binutils
+        path: |
+          build/binutils
+          build/install/binutils
         key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
 
     - name: Build binutils
@@ -122,14 +124,16 @@ jobs:
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: build/binutils
+        path: |
+          build/binutils
+          build/install/binutils
         key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
 
     - name: Upload binutils
       uses: actions/upload-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: dist/bin/
+        path: build/install/binutils/bin/
         if-no-files-found: error
         retention-days: 1
 
@@ -490,7 +494,7 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: dist/bin/
+        path: build/install/binutils/bin/
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6
@@ -572,7 +576,7 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
-        path: dist/bin/
+        path: build/install/binutils/bin/
 
     - name: Download MinGW-w64 CRT
       uses: actions/download-artifact@v6
@@ -656,11 +660,11 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Download binutils
-      uses: actions/download-artifact@v6
-      with:
-        name: windows-gcc-binutils
-        path: dist/bin/
+    - name: Install binutils into distribution
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force ./dist/bin | Out-Null
+        Copy-Item ./build/install/binutils/bin/* ./dist/bin/ -Recurse -Force
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6
