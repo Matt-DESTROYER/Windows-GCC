@@ -79,7 +79,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: build/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh') }}
     
     - name: Build MinGW-w64 headers
       shell: msys2 {0}
@@ -109,7 +109,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: build/mingw-w64-crt
-        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-crt.sh') }}
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
 
     - name: Build MinGW-w64 CRT
       shell: msys2 {0}
