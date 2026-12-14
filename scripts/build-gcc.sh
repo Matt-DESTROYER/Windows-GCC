@@ -46,8 +46,15 @@ rm -rf "$stage" "$install"
 	--disable-nls
 
 if ! make -j2; then
-	echo "=== Difference in generated tm.texi ==="
-	diff -u "$src/gcc/doc/tm.texi" "$build/gcc/tm.texi" || true
+	echo "=== Missing GCC source input ==="
+	ls -l "$src/libcpp/include/line-map.h" || true
+
+	echo "=== Git tracking information ==="
+	git -C "$src" ls-files --stage libcpp/include/line-map.h
+
+	echo "=== gengtype input reference ==="
+	grep -n -F "line-map.h" "$build/gcc/gtyp-input.list" || true
+
 	exit 1
 fi
 make install DESTDIR="$stage"
