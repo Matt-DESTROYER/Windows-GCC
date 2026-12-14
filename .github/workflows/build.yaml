@@ -46,13 +46,17 @@ jobs:
     - name: Build Binutils
       shell: msys2 {0}
       run: |
+        target=x86_64-w64-mingw32
+        sysroot="$PWD/dist/$target"
+
         mkdir -p build/binutils
         cd build/binutils
+
         MAKEINFO=true ../../work/sources/binutils-gdb/configure \
-          --build=x86_64-w64-mingw32 \
-          --host=x86_64-w64-mingw32 \
-          --target=x86_64-w64-mingw32 \
-          --prefix="$PWD/../../dist" \
+          --build="$target" \
+          --host="$target" \
+          --target="$target" \
+          --prefix="$sysroot" \
           --disable-nls \
           --disable-werror \
           --disable-gdb \
