@@ -3,6 +3,13 @@ name: Build
 on:
   workflow_dispatch:
 
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -37,13 +44,13 @@ jobs:
           mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
 
-    - name: Cache Binutils Build
+    - name: Cache binutils build
       uses: actions/cache@v6
       with:
         path: build/binutils
         key: windows-binutils-${{ hashFiles('sources/sources.toml', '.github/workflows/build.yaml') }}
 
-    - name: Build Binutils
+    - name: Build binutils
       shell: msys2 {0}
       run: |
         target=x86_64-w64-mingw32
@@ -69,7 +76,7 @@ jobs:
         make MAKEINFO=true -j2
         make MAKEINFO=true install
 
-    - name: Verify Binutils
+    - name: Verify binutils
       shell: pwsh
       run: |
         Get-ChildItem ./dist/bin
@@ -91,7 +98,7 @@ jobs:
           Select-String "plugin"
 
     
-    - name: Build MinGW-w64 Headers
+    - name: Build MinGW-w64 headers
       shell: msys2 {0}
       run: |
         target=x86_64-w64-mingw32
@@ -110,7 +117,7 @@ jobs:
         make install
 
     
-    - name: Verify MinGW-w64 Headers
+    - name: Verify MinGW-w64 headers
       shell: pwsh
       run: |
         $headers = "./dist/x86_64-w64-mingw32/include"
@@ -129,3 +136,50 @@ jobs:
 
         Write-Host "MinGW-w64 headers installed successfully."
         Get-ChildItem $headers | Select-Object -First 20
+
+    - name: Upload build
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-dist
+        path: dist/
+        if-no-files-found: error
+        retention-days: 7
+    
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+
+    permissions:
+      contents: write
+
+    steps:
+    - name: Download build
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-dist
+        path: dist/
+
+    - name: Package release
+      shell: pwsh
+      run: |
+        $version = "${{ github.ref_name }}"
+        $archive = "Windows-GCC-$version-x86_64.zip"
+
+        Compress-Archive `
+          -Path "./dist/*" `
+          -DestinationPath "./$archive" `
+          -CompressionLevel Optimal
+
+        Get-FileHash $archive -Algorithm SHA256 |
+          ForEach-Object { "$($_.Hash)  $archive" } |
+          Out-File "$archive.sha256" -Encoding ascii
+
+    - name: Publish release
+      uses: softprops/action-gh-release@v2
+      with:
+        name: Windows-GCC ${{ github.ref_name }}
+        files: |
+          Windows-GCC-${{ github.ref_name }}-x86_64.zip
+          Windows-GCC-${{ github.ref_name }}-x86_64.zip.sha256
+        generate_release_notes: true
