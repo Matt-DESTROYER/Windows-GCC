@@ -1,3 +1,4 @@
+
 name: Build
 
 on:
@@ -21,12 +22,23 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore binutils build cache
+      id: binutils-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/binutils
+          build/install/binutils
+        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
+
     - name: Fetch Binutils source
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: binutils
 
     - name: Setup MSYS2
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -40,15 +52,6 @@ jobs:
           mingw-w64-ucrt-x86_64-zlib
           mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
-
-    - name: Restore binutils build cache
-      id: binutils-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: |
-          build/binutils
-          build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
 
     - name: Build binutils
       if: steps.binutils-cache.outputs.cache-hit != 'true'
@@ -103,12 +106,23 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore MinGW-w64 headers build cache
+      id: mingw-headers-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/mingw-w64-headers
+          dist/x86_64-w64-mingw32/include
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
+
     - name: Fetch MinGW-w64 source
+      if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: mingw-w64
 
     - name: Setup MSYS2
+      if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -117,14 +131,8 @@ jobs:
           base-devel
           mingw-w64-ucrt-x86_64-toolchain
 
-    - name: Restore MinGW-w64 headers build cache
-      id: mingw-headers-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh') }}
-
     - name: Build MinGW-w64 headers
+      if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash scripts/build-mingw-w64-headers.sh
 
@@ -152,8 +160,10 @@ jobs:
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: build/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh') }}
+        path: |
+          build/mingw-w64-headers
+          dist/x86_64-w64-mingw32/include
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
 
     - name: Upload MinGW-w64 headers
       uses: actions/upload-artifact@v6
@@ -173,12 +183,21 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore GMP cache
+      id: gmp-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/gmp
+        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+
     - name: Fetch GMP source
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: gmp
 
     - name: Setup MSYS2
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -187,13 +206,6 @@ jobs:
           base-devel
           m4
           mingw-w64-ucrt-x86_64-toolchain
-
-    - name: Restore GMP cache
-      id: gmp-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
 
     - name: Build GMP
       if: steps.gmp-cache.outputs.cache-hit != 'true'
@@ -233,18 +245,28 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore MPFR cache
+      id: mpfr-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/mpfr
+        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+
     - name: Fetch MPFR source
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: mpfr
 
     - name: Download GMP
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Setup MSYS2
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -253,13 +275,6 @@ jobs:
           base-devel
           m4
           mingw-w64-ucrt-x86_64-toolchain
-
-    - name: Restore MPFR cache
-      id: mpfr-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
 
     - name: Build MPFR
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
@@ -299,18 +314,28 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore ISL cache
+      id: isl-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/isl
+        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+
     - name: Fetch ISL source
+      if: steps.isl-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: isl
 
     - name: Download GMP
+      if: steps.isl-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Setup MSYS2
+      if: steps.isl-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -319,13 +344,6 @@ jobs:
           base-devel
           m4
           mingw-w64-ucrt-x86_64-toolchain
-
-    - name: Restore ISL cache
-      id: isl-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
 
     - name: Build ISL
       if: steps.isl-cache.outputs.cache-hit != 'true'
@@ -365,24 +383,35 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore MPC cache
+      id: mpc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/mpc
+        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+
     - name: Fetch MPC source
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: mpc
 
     - name: Download GMP
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Setup MSYS2
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -391,13 +420,6 @@ jobs:
           base-devel
           m4
           mingw-w64-ucrt-x86_64-toolchain
-
-    - name: Restore MPC cache
-      id: mpc-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
 
     - name: Build MPC
       if: steps.mpc-cache.outputs.cache-hit != 'true'
@@ -437,24 +459,37 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore MinGW-w64 CRT build cache
+      id: mingw-crt-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/mingw-w64-crt
+          dist/x86_64-w64-mingw32
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
+
     - name: Fetch MinGW-w64 source
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: mingw-w64
 
     - name: Download binutils
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
         path: build/install/binutils/
 
     - name: Download MinGW-w64 headers
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mingw-headers
         path: dist/x86_64-w64-mingw32/include/
 
     - name: Setup MSYS2
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -463,14 +498,8 @@ jobs:
           base-devel
           mingw-w64-ucrt-x86_64-toolchain
 
-    - name: Restore MinGW-w64 CRT build cache
-      id: mingw-crt-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/mingw-w64-crt
-        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
-
     - name: Build MinGW-w64 CRT
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash scripts/build-mingw-w64-crt.sh
 
@@ -496,7 +525,9 @@ jobs:
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: build/mingw-w64-crt
+        path: |
+          build/mingw-w64-crt
+          dist/x86_64-w64-mingw32
         key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
 
     - name: Upload MinGW-w64 CRT
@@ -518,48 +549,65 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
+    - name: Restore GCC build cache
+      id: gcc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/gcc
+          dist
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh') }}
+
     - name: Fetch GCC source
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: gcc
 
     - name: Download binutils
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
         path: build/install/binutils/
 
     - name: Download MinGW-w64 CRT
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mingw-crt
         path: dist/x86_64-w64-mingw32/
 
     - name: Download GMP
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Download MPC
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-mpc
         path: build/dependencies/install/mpc/
 
     - name: Download ISL
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-isl
         path: build/dependencies/install/isl/
 
     - name: Setup MSYS2
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -574,25 +622,35 @@ jobs:
           mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
 
-    - name: Restore GCC build cache
-      id: gcc-cache
-      uses: actions/cache/restore@v6
-      with:
-        path: build/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
-
     - name: Build GCC
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash scripts/build-gcc.sh
+
+    - name: Verify GCC
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./dist/bin/gcc.exe")) {
+          throw "Missing gcc.exe"
+        }
+
+        if (!(Test-Path "./dist/bin/g++.exe")) {
+          throw "Missing g++.exe"
+        }
+
+        ./dist/bin/gcc.exe --version
+        ./dist/bin/g++.exe --version
 
     - name: Save GCC build cache
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: build/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-gcc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh') }}
+        path: |
+          build/gcc
+          dist
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh') }}
 
-    - name: Upload build
+    - name: Upload GCC
       uses: actions/upload-artifact@v6
       with:
         name: windows-gcc-installed

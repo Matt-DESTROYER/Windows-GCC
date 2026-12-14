@@ -1,10 +1,15 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 target=x86_64-w64-mingw32
 root="$PWD"
+
 prefix="$root/dist"
 sysroot="$prefix/$target"
+
+stage="$root/build/stage/gcc"
+install="$root/build/install/gcc"
+
 src="$root/work/sources/gcc"
 build="$root/build/gcc"
 
@@ -18,6 +23,8 @@ export PATH="$root/build/install/binutils/bin:$PATH"
 
 mkdir -p "$build"
 cd "$build"
+
+rm -rf "$stage" "$install"
 
 "$src/configure" \
 	--build="$target" \
@@ -36,4 +43,7 @@ cd "$build"
 	--disable-nls
 
 make -j2
-make install
+make install DESTDIR="$stage"
+
+mkdir -p "$install"
+cp -a "$stage$prefix/." "$install/"

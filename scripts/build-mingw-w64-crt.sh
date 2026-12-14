@@ -1,16 +1,21 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 target=x86_64-w64-mingw32
-sysroot="$PWD/dist/$target"
+root="$PWD"
 
-# use the tools we built
-export PATH="$PWD/build/install/binutils/bin:$PATH"
+sysroot="$root/dist/$target"
+stage="$root/build/stage/mingw-w64-crt"
+install="$root/build/install/mingw-w64-crt"
 
-mkdir -p build/mingw-w64-crt
-cd build/mingw-w64-crt
+export PATH="$root/build/install/binutils/bin:$PATH"
 
-../../work/sources/mingw-w64/mingw-w64-crt/configure \
+mkdir -p "$root/build/mingw-w64-crt"
+cd "$root/build/mingw-w64-crt"
+
+rm -rf "$stage" "$install"
+
+"$root/work/sources/mingw-w64/mingw-w64-crt/configure" \
 	--build="$target" \
 	--host="$target" \
 	--prefix="$sysroot" \
@@ -18,4 +23,7 @@ cd build/mingw-w64-crt
 	--with-default-msvcrt=ucrt
 
 make -j2
-make install
+make install DESTDIR="$stage"
+
+mkdir -p "$install"
+cp -a "$stage$sysroot/." "$install/"
