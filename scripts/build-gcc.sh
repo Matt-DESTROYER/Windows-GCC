@@ -46,6 +46,20 @@ rm -rf "$stage" "$install"
 	--disable-nls
 
 if ! make -j2; then
+	echo "=== CRT files in target sysroot ==="
+	find "$sysroot" -type f \( \
+		-name "crt2.o" -o \
+		-name "libmingw32.a" -o \
+		-name "libmingwex.a" -o \
+		-name "libmsvcrt.a" -o \
+		-name "libucrt.a" \
+	\) -print
+
+	echo "=== Stage-two compiler search configuration ==="
+	"$build/prev-gcc/xg++" -print-sysroot
+	"$build/prev-gcc/xg++" -print-search-dirs
+	"$build/prev-gcc/xg++" -print-prog-name=ld
+
 	echo "=== libcody config.log ==="
 	if [[ -f "$build/libcody/config.log" ]]; then
 		tail -n 150 "$build/libcody/config.log"
