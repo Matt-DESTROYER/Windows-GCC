@@ -27,7 +27,9 @@ if ! CC=gcc "$src/configure" \
 	--enable-static \
 	--disable-shared; then
 	echo "GMP configure failed. Showing config.log:"
-	tail -n 150 config.log
+	grep -n -B 15 -A 35 -E \
+		"long long reliability|conftest|error:|undefined reference|cannot find" \
+			config.log | tail -n 250
 	exit 1
 fi
 
