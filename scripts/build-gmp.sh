@@ -29,7 +29,8 @@ if [[ ! -f "$src/gmp-h.in" ]]; then
     exit 1
 fi
 
-if ! CC=gcc CFLAGS="-std=gnu17" "$src/configure" \
+if ! CC=gcc CFLAGS="-std=gnu17" \
+		../../../work/sources/gmp-6.3.0/configure \
 	--build="$target" \
 	--prefix="$prefix" \
 	--enable-static \
