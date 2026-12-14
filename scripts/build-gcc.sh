@@ -52,29 +52,17 @@ rm -rf "$stage" "$install"
 	--disable-nls
 
 if ! make -j2; then
-	echo "=== CRT files in target sysroot ==="
-	find "$sysroot" -type f \( \
-		-name "crt2.o" -o \
-		-name "libmingw32.a" -o \
-		-name "libmingwex.a" -o \
-		-name "libmsvcrt.a" -o \
-		-name "libucrt.a" \
-	\) -print
+	echo "=== Stage 1 compiler ==="
+	"$build/gcc/xg++" -print-sysroot
 
-	echo "=== Stage-two compiler search configuration ==="
+	echo "=== Previous-stage compiler ==="
 	"$build/prev-gcc/xg++" -print-sysroot
-	"$build/prev-gcc/xg++" -print-search-dirs
-	"$build/prev-gcc/xg++" -print-prog-name=ld
 
-	echo "=== libcody config.log ==="
-	if [[ -f "$build/libcody/config.log" ]]; then
-		tail -n 150 "$build/libcody/config.log"
-	else
-		echo "libcody config.log not found"
-	fi
+	echo "=== Stage 1 CRT resolution ==="
+	"$build/gcc/xg++" -print-file-name=crt2.o
 
-	echo "=== Missing GCC source input ==="
-	ls -l "$src/libcpp/include/line-map.h" || true
+	echo "=== Previous-stage CRT resolution ==="
+	"$build/prev-gcc/xg++" -print-file-name=crt2.o
 
 	exit 1
 fi
