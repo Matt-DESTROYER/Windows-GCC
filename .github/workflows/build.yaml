@@ -107,7 +107,9 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gdb:
-    needs: binutils
+    # doesn't actually need binutils,
+    # just builds from the same source
+    #needs: binutils
     runs-on: [self-hosted, Windows, X64]
 
     steps:
