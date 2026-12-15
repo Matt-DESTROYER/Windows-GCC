@@ -7,14 +7,20 @@ sysroot="$prefix/$target"
 stage="$PWD/build/stage/binutils"
 install="$PWD/build/install/binutils"
 
+zlib="$PWD/build/dependencies/install/zlib"
+zstd="$PWD/build/dependencies/install/zstd"
+
 mkdir -p build/binutils
 cd build/binutils
 
 rm -rf "$stage"
 
-LDFLAGS="-static"  \
+CPPFLAGS="-I$zlib/include -I$zstd/include" \
+LDFLAGS="-L$zstd/lib -L$zlib/lib -static" \
 LIBS="-lzstd -lz" \
-MAKEINFO=true ../../work/sources/binutils-gdb/configure \
+PKG_CONFIG_PATH="$zstd/lib/pkgconfig" \
+MAKEINFO=true \
+../../work/sources/binutils-gdb/configure \
 	--build="$target" \
 	--host="$target" \
 	--target="$target" \

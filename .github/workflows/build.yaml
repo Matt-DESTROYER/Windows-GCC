@@ -292,7 +292,7 @@ jobs:
         path: |
           build/binutils
           build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
+        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Upload binutils
       uses: actions/upload-artifact@v6
@@ -392,7 +392,7 @@ jobs:
         path: |
           build/gdb
           build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6
@@ -929,7 +929,7 @@ jobs:
         path: |
           build/gcc
           build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh') }}
 
     - name: Fetch GCC source
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1038,7 +1038,7 @@ jobs:
         path: |
           build/gcc
           build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6

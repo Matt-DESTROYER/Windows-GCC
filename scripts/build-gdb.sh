@@ -11,12 +11,19 @@ install="$root/build/install/gdb"
 src="$root/work/sources/binutils-gdb"
 build="$root/build/gdb"
 
+zlib="$root/build/dependencies/install/zlib"
+zstd="$root/build/dependencies/install/zstd"
+
 mkdir -p "$build"
 cd "$build"
 
 rm -rf "$stage" "$install"
 
-LDFLAGS="-static" MAKEINFO=true \
+CPPFLAGS="-I$zlib/include -I$zstd/include" \
+LDFLAGS="-L$zstd/lib -L$zlib/lib -static" \
+LIBS="-lzstd -lz" \
+PKG_CONFIG_PATH="$zstd/lib/pkgconfig" \
+MAKEINFO=true \
 "$src/configure" \
 	--build="$target" \
 	--host="$target" \
@@ -34,6 +41,7 @@ LDFLAGS="-static" MAKEINFO=true \
 	--enable-static \
 	--with-static-standard-libraries \
 	--with-system-zlib \
+	--with-zstd=yes \
 	--with-gmp="$root/build/dependencies/install/gmp" \
 	--with-mpfr="$root/build/dependencies/install/mpfr" \
 	--without-python \

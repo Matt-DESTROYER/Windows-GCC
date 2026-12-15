@@ -13,6 +13,7 @@ install="$root/build/install/gcc"
 src="$root/work/sources/gcc"
 build="$root/build/gcc"
 
+zlib="$root/build/dependencies/install/zlib"
 gmp="$root/build/dependencies/install/gmp"
 mpfr="$root/build/dependencies/install/mpfr"
 mpc="$root/build/dependencies/install/mpc"
@@ -33,6 +34,8 @@ rm -rf "$stage" "$install"
 mkdir -p "$sysroot/mingw"
 cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 
+CPPFLAGS="-I$zlib/include" \
+LDFLAGS="-L$zlib/lib" \
 ../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \
@@ -44,6 +47,7 @@ cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 	--with-ld="$root/build/install/binutils/bin/ld.exe" \
 	--with-windres="$root/build/install/binutils/bin/windres.exe" \
 	--with-build-time-tools="$root/build/install/binutils/bin" \
+	--with-system-zlib \
 	--with-gmp="$gmp" \
 	--with-mpfr="$mpfr" \
 	--with-mpc="$mpc" \
