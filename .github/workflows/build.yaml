@@ -87,7 +87,7 @@ jobs:
         }
 
         $bin = "./build/install/binutils/bin"
-        
+
         & "C:/msys64/ucrt64/bin/objdump.exe" -p "$bin/objdump.exe" |
           Select-String "DLL Name"
 
