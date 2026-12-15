@@ -55,6 +55,9 @@ cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 	--enable-threads=win32 \
 	--disable-nls
 
+mkdir -p "$build/$target"
+cp -a "$sysroot/." "$build/$target/"
+
 if ! make -j2; then
 	echo "=== libcody config.log ==="
 	if [[ -f "$build/libcody/config.log" ]]; then
