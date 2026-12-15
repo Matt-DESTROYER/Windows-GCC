@@ -69,9 +69,17 @@ jobs:
           }
         }
 
+        Write-Host "Checking objdump..."
         & "$bin/objdump.exe" --version
+        if ($LASTEXITCODE -ne 0) { throw "objdump failed" }
+
+        Write-Host "Checking assembler..."
         & "$bin/as.exe" --version
+        if ($LASTEXITCODE -ne 0) { throw "as failed" }
+
+        Write-Host "Checking linker..."
         & "$bin/ld.exe" --version
+        if ($LASTEXITCODE -ne 0) { throw "ld failed" }
 
         & "$bin/objdump.exe" -p "$bin/objdump.exe" |
           Select-String "DLL Name"
