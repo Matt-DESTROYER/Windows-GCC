@@ -24,7 +24,7 @@ else
 	patch --batch --forward -p1 -d "$src" -i "$patch_file"
 fi
 
-LDFLAGS="-static" "$src/configure" \
+LDFLAGS="-static" \
 "$src/configure" \
 	--build="$target" \
 	--host="$target" \
