@@ -1,6 +1,6 @@
 --- a/lib/fnmatch.c
 +++ b/lib/fnmatch.c
-@@ -121,7 +121,7 @@
+@@ -121,3 +121,3 @@
  # if !defined _LIBC && !defined getenv
 -extern char *getenv ();
 +extern char *getenv (const char *);
