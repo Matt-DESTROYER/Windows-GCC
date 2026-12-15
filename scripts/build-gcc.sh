@@ -56,33 +56,7 @@ cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 	--disable-nls \
 	--disable-bootstrap
 
-mkdir -p "$build/$target"
-cp -a "$sysroot/." "$build/$target/"
-
-if ! make -j2; then
-	ls -la "$build/$target" "$build/$target/mingw/lib" 2>&1 | head -40
-	"$build/prev-gcc/xgcc.exe" -print-search-dirs
-
-	echo "=== libcody config.log ==="
-	if [[ -f "$build/libcody/config.log" ]]; then
-		tail -n 200 "$build/libcody/config.log"
-	else
-		echo "libcody config.log not found"
-	fi
-
-	echo "=== Previous-stage compiler ==="
-	if [[ -f "$build/prev-gcc/xgcc.exe" ]]; then
-		"$build/prev-gcc/xgcc.exe" -print-sysroot || true
-		"$build/prev-gcc/xgcc.exe" -print-file-name=crt2.o || true
-	elif [[ -f "$build/prev-gcc/xgcc" ]]; then
-		"$build/prev-gcc/xgcc" -print-sysroot || true
-		"$build/prev-gcc/xgcc" -print-file-name=crt2.o || true
-	else
-		echo "Previous-stage xgcc not found"
-	fi
-
-	exit 1
-fi
+make -j2
 make install DESTDIR="$stage"
 
 mkdir -p "$install"
