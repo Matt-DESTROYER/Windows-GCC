@@ -13,10 +13,157 @@ permissions:
 jobs:
 
   # ---------------------------------------------------------------------------
+  # zlib
+  # ---------------------------------------------------------------------------
+
+  zlib:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore zlib cache
+      id: zlib-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/zlib
+        key: windows-zlib-${{ hashFiles('sources/sources.toml', 'scripts/build-zlib.sh') }}
+
+    - name: Fetch zlib source
+      if: steps.zlib-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: zlib
+
+    - name: Setup MSYS2
+      if: steps.zlib-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build zlib
+      if: steps.zlib-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-zlib.sh
+
+    - name: Verify zlib
+      if: steps.zlib-cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        $install = "./build/dependencies/install/zlib"
+
+        $dlls = @(Get-ChildItem $install -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $install -Recurse -Filter "*.dll.a")
+
+        if ($dlls.Count -eq 0) {
+          throw "No zlib DLL was installed."
+        }
+
+        if ($imports.Count -eq 0) {
+          throw "No zlib import library was installed."
+        }
+
+        $dlls | Select-Object FullName
+        $imports | Select-Object FullName
+
+    - name: Save zlib cache
+      if: steps.zlib-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/zlib
+        key: windows-zlib-${{ hashFiles('sources/sources.toml', 'scripts/build-zlib.sh') }}
+
+    - name: Upload zlib
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-zlib
+        path: build/dependencies/install/zlib/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # zstd
+  # ---------------------------------------------------------------------------
+
+  zstd:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore zstd cache
+      id: zstd-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/zstd
+        key: windows-zstd-${{ hashFiles('sources/sources.toml', 'scripts/build-zstd.sh') }}
+
+    - name: Fetch zstd source
+      if: steps.zstd-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: zstd
+
+    - name: Setup MSYS2
+      if: steps.zstd-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build zstd
+      if: steps.zstd-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-zstd.sh
+
+    - name: Verify zstd
+      if: steps.zstd-cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        $install = "./build/dependencies/install/zstd"
+
+        $dlls = @(Get-ChildItem $install -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $install -Recurse -Filter "*.dll.a")
+
+        if ($dlls.Count -eq 0) {
+          throw "No zstd DLL was installed."
+        }
+
+        if ($imports.Count -eq 0) {
+          throw "No zstd import library was installed."
+        }
+
+        $dlls | Select-Object FullName
+        $imports | Select-Object FullName
+
+    - name: Save zstd cache
+      if: steps.zstd-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/zstd
+        key: windows-zstd-${{ hashFiles('sources/sources.toml', 'scripts/build-zstd.sh') }}
+
+    - name: Upload zstd
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-zstd
+        path: build/dependencies/install/zstd/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
   # Binutils
   # ---------------------------------------------------------------------------
 
   binutils:
+    needs: [zlib, zstd]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -29,13 +176,27 @@ jobs:
         path: |
           build/binutils
           build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh') }}
+        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Fetch Binutils source
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: binutils
+
+    - name: Download zlib
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zlib
+        path: build/dependencies/install/zlib/
+
+    - name: Download zstd
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zstd
+        path: build/dependencies/install/zstd/
 
     - name: Setup MSYS2
       if: steps.binutils-cache.outputs.cache-hit != 'true'
@@ -49,8 +210,6 @@ jobs:
           flex
           mingw-w64-ucrt-x86_64-toolchain
           mingw-w64-ucrt-x86_64-texinfo
-          mingw-w64-ucrt-x86_64-zlib
-          mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
 
     - name: Inspect zlib and zstd libraries
@@ -138,7 +297,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gdb:
-    needs: [gmp, mpfr]
+    needs: [gmp, mpfr, zlib, zstd]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -151,7 +310,7 @@ jobs:
         path: |
           build/gdb
           build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Fetch Binutils-GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -173,6 +332,20 @@ jobs:
         name: windows-gcc-mpfr
         path: build/dependencies/install/mpfr/
 
+    - name: Download zlib
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zlib
+        path: build/dependencies/install/zlib/
+
+    - name: Download zstd
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zstd
+        path: build/dependencies/install/zstd/
+
     - name: Setup MSYS2
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
@@ -185,7 +358,6 @@ jobs:
           flex
           perl
           mingw-w64-ucrt-x86_64-toolchain
-          mingw-w64-ucrt-x86_64-zlib
           mingw-w64-ucrt-x86_64-pkgconf
 
     - name: Build GDB
@@ -734,7 +906,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gcc:
-    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, zlib]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -804,6 +976,13 @@ jobs:
         name: windows-gcc-isl
         path: build/dependencies/install/isl/
 
+    - name: Download zlib
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zlib
+        path: build/dependencies/install/zlib/
+
     - name: Setup MSYS2
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
@@ -818,8 +997,6 @@ jobs:
           perl
           texinfo
           mingw-w64-ucrt-x86_64-toolchain
-          mingw-w64-ucrt-x86_64-zlib
-          mingw-w64-ucrt-x86_64-zstd
           mingw-w64-ucrt-x86_64-pkgconf
 
     - name: Build GCC
@@ -866,7 +1043,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   package:
-    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc, make, gdb]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc, make, gdb, zlib, zstd]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -889,6 +1066,18 @@ jobs:
       with:
         name: windows-gcc-gdb
         path: dist/
+
+    - name: Download zlib
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zlib
+        path: dist/bin/
+
+    - name: Download zstd
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zstd
+        path: dist/bin/
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6
