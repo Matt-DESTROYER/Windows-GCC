@@ -16,7 +16,7 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
-"$src/configure" \
+MAKEINFO=true "$src/configure" \
 	--build="$target" \
 	--host="$target" \
 	--target="$target" \
@@ -36,8 +36,8 @@ rm -rf "$stage" "$install"
 	--without-debuginfod \
 	--disable-rpath
 
-make -j2
-make install DESTDIR="$stage"
+make MAKEINFO=true -j2
+make MAKEINFO=true install DESTDIR="$stage"
 
 mkdir -p "$install"
 cp -a "$stage$prefix/." "$install/"
