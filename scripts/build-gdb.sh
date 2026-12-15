@@ -42,7 +42,7 @@ LDFLAGS="-static" MAKEINFO=true \
 	--without-debuginfod \
 	--disable-rpath
 
-make MAKEINFO=true -j2
+make MAKEINFO=true -j"${JOBS:-2}"
 make MAKEINFO=true install DESTDIR="$stage"
 
 mkdir -p "$install"

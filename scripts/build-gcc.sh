@@ -56,7 +56,7 @@ cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 	--disable-nls \
 	--disable-bootstrap
 
-make -j2
+make -j"${JOBS:-2}"
 make install DESTDIR="$stage"
 
 mkdir -p "$install"
