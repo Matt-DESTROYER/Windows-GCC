@@ -30,6 +30,9 @@ LDFLAGS="-static" MAKEINFO=true \
 	--disable-gold \
 	--disable-gprof \
 	--disable-sim \
+	--disable-shared \
+	--enable-static \
+	--with-static-standard-libraries \
 	--with-system-zlib \
 	--with-gmp="$root/build/dependencies/install/gmp" \
 	--with-mpfr="$root/build/dependencies/install/mpfr" \

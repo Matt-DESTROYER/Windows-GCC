@@ -27,6 +27,7 @@ MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--disable-shared \
 	--enable-static \
 	--enable-plugins \
+	--with-static-standard-libraries \
 	--with-system-zlib \
 	--with-zstd=yes
 
