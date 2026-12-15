@@ -86,6 +86,11 @@ jobs:
           }
         }
 
+        $bin = "./build/install/binutils/bin"
+        
+        & "C:/msys64/ucrt64/bin/objdump.exe" -p "$bin/objdump.exe" |
+          Select-String "DLL Name"
+
         Write-Host "Checking objdump..."
         & "$bin/objdump.exe" --version
         if ($LASTEXITCODE -ne 0) { throw "objdump failed" }
