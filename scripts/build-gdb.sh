@@ -30,6 +30,8 @@ MAKEINFO=true "$src/configure" \
 	--disable-gprof \
 	--disable-sim \
 	--with-system-zlib \
+	--with-gmp="$root/build/dependencies/install/gmp" \
+	--with-mpfr="$root/build/dependencies/install/mpfr" \
 	--without-python \
 	--without-guile \
 	--without-babeltrace \

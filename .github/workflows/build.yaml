@@ -115,9 +115,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gdb:
-    # doesn't actually need binutils,
-    # just builds from the same source
-    #needs: binutils
+    needs: [gmp, mpfr]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -130,13 +128,27 @@ jobs:
         path: |
           build/gdb
           build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
 
     - name: Fetch Binutils-GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: binutils
+
+    - name: Download GMP
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-gmp
+        path: build/dependencies/install/gmp/
+
+    - name: Download MPFR
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-mpfr
+        path: build/dependencies/install/mpfr/
 
     - name: Setup MSYS2
       if: steps.gdb-cache.outputs.cache-hit != 'true'
