@@ -58,6 +58,7 @@ jobs:
       run: bash scripts/build-binutils.sh
 
     - name: Verify binutils
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         $bin = "./build/install/binutils/bin"
@@ -142,6 +143,7 @@ jobs:
       run: bash scripts/build-mingw-w64-headers.sh
 
     - name: Verify MinGW-w64 headers
+      if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         $headers = "./build/install/mingw-w64-headers/include"
@@ -212,6 +214,7 @@ jobs:
       run: bash scripts/build-gmp.sh
 
     - name: Verify GMP
+      if: steps.gmp-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         if (!(Test-Path "./build/dependencies/install/gmp/lib/libgmp.a")) {
@@ -281,6 +284,7 @@ jobs:
       run: bash scripts/build-mpfr.sh
 
     - name: Verify MPFR
+      if: steps.mpfr-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         if (!(Test-Path "./build/dependencies/install/mpfr/lib/libmpfr.a")) {
@@ -350,6 +354,7 @@ jobs:
       run: bash scripts/build-isl.sh
 
     - name: Verify ISL
+      if: steps.isl-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         if (!(Test-Path "./build/dependencies/install/isl/lib/libisl.a")) {
@@ -426,6 +431,7 @@ jobs:
       run: bash scripts/build-mpc.sh
 
     - name: Verify MPC
+      if: steps.mpc-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         if (!(Test-Path "./build/dependencies/install/mpc/lib/libmpc.a")) {
@@ -503,6 +509,7 @@ jobs:
       run: bash scripts/build-mingw-w64-crt.sh
 
     - name: Verify MinGW-w64 CRT
+      if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         $lib = "./build/install/mingw-w64-crt/lib"
@@ -633,6 +640,7 @@ jobs:
       run: bash scripts/build-gcc.sh
 
     - name: Verify GCC
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
         $bin = "./build/install/gcc/bin"
