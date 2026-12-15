@@ -16,7 +16,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   binutils:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -106,7 +106,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mingw-headers:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -177,7 +177,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gmp:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -239,7 +239,7 @@ jobs:
 
   mpfr:
     needs: gmp
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -308,7 +308,7 @@ jobs:
 
   isl:
     needs: gmp
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -377,7 +377,7 @@ jobs:
 
   mpc:
     needs: [gmp, mpfr]
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -453,7 +453,7 @@ jobs:
 
   mingw-crt:
     needs: [binutils, mingw-headers]
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -543,7 +543,7 @@ jobs:
 
   gcc:
     needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl]
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
@@ -671,7 +671,7 @@ jobs:
 
   package:
     needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc]
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
     - uses: actions/checkout@v7
