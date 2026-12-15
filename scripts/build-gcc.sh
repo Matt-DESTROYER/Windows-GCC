@@ -53,12 +53,16 @@ cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 	--enable-languages=c,c++ \
 	--disable-multilib \
 	--enable-threads=win32 \
-	--disable-nls
+	--disable-nls \
+	--disable-bootstrap
 
 mkdir -p "$build/$target"
 cp -a "$sysroot/." "$build/$target/"
 
 if ! make -j2; then
+	ls -la "$build/$target" "$build/$target/mingw/lib" 2>&1 | head -40
+	"$build/prev-gcc/xgcc.exe" -print-search-dirs
+
 	echo "=== libcody config.log ==="
 	if [[ -f "$build/libcody/config.log" ]]; then
 		tail -n 200 "$build/libcody/config.log"
