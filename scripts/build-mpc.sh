@@ -21,5 +21,5 @@ CC=gcc "$src/configure" \
 	--enable-static \
 	--disable-shared
 
-make -j"${JOBS:-2}"
+make -j"$(($(nproc) / 2))"
 make install

@@ -11,29 +11,13 @@ permissions:
   contents: read
 
 jobs:
-  setup:
-    runs-on: [self-hosted, Windows, X64]
-    outputs:
-      jobs: ${{ steps.parallelism.outputs.jobs }}
-    steps:
-      - name: Determine build parallelism
-        id: parallelism
-        shell: bash
-        run: |
-          jobs=$(( $(nproc) / 2 ))
-          if (( jobs < 1 )); then jobs=1; fi
-          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
-          echo "Using $jobs parallel jobs"
 
   # ---------------------------------------------------------------------------
   # Binutils
   # ---------------------------------------------------------------------------
 
   binutils:
-    needs: setup
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -137,10 +121,8 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gdb:
-    needs: [setup, gmp, mpfr]
+    needs: [gmp, mpfr]
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -226,10 +208,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   make:
-    needs: setup
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -296,10 +275,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mingw-headers:
-    needs: setup
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -371,10 +347,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gmp:
-    needs: setup
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -436,10 +409,8 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mpfr:
-    needs: [setup, gmp]
+    needs: [gmp]
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -508,10 +479,8 @@ jobs:
   # ---------------------------------------------------------------------------
 
   isl:
-    needs: [setup, gmp]
+    needs: [gmp]
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -580,10 +549,8 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mpc:
-    needs: [setup, gmp, mpfr]
+    needs: [gmp, mpfr]
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -659,10 +626,8 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mingw-crt:
-    needs: [setup, binutils, mingw-headers]
+    needs: [binutils, mingw-headers]
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -752,10 +717,8 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gcc:
-    needs: [setup, binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl]
     runs-on: [self-hosted, Windows, X64]
-    env:
-      JOBS: ${{ needs.setup.outputs.jobs }}
 
     steps:
     - uses: actions/checkout@v7
@@ -886,7 +849,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   package:
-    needs: [setup, binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc, make, gdb]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc, make, gdb]
     runs-on: [self-hosted, Windows, X64]
 
     steps:

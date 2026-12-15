@@ -18,5 +18,5 @@ CC=gcc CFLAGS="-std=gnu17" \
 	--enable-static \
 	--disable-shared
 
-make -j"${JOBS:-2}"
+make -j"$(($(nproc) / 2))"
 make install

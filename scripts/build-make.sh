@@ -31,7 +31,7 @@ LDFLAGS="-static" "$src/configure" \
 	--prefix="$prefix" \
 	--disable-nls
 
-make -j"${JOBS:-2}"
+make -j"$(($(nproc) / 2))"
 make install DESTDIR="$stage"
 
 mkdir -p "$install"

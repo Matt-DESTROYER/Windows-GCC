@@ -31,7 +31,7 @@ MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--with-system-zlib \
 	--with-zstd=yes
 
-make MAKEINFO=true -j"${JOBS:-2}"
+make MAKEINFO=true -j"$(($(nproc) / 2))"
 make MAKEINFO=true install DESTDIR="$stage"
 
 mkdir -p "$install"
