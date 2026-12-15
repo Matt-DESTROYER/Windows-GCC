@@ -179,6 +179,7 @@ jobs:
           base-devel
           bison
           flex
+          perl
           mingw-w64-ucrt-x86_64-toolchain
           mingw-w64-ucrt-x86_64-zlib
           mingw-w64-ucrt-x86_64-pkgconf
