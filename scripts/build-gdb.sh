@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+target=x86_64-w64-mingw32
+root="$PWD"
+
+prefix="$root/dist"
+stage="$root/build/stage/gdb"
+install="$root/build/install/gdb"
+
+src="$root/work/sources/binutils-gdb"
+build="$root/build/gdb"
+
+mkdir -p "$build"
+cd "$build"
+
+rm -rf "$stage" "$install"
+
+"$src/configure" \
+	--build="$target" \
+	--host="$target" \
+	--target="$target" \
+	--prefix="$prefix" \
+	--disable-nls \
+	--disable-werror \
+	--disable-binutils \
+	--disable-gas \
+	--disable-ld \
+	--disable-gold \
+	--disable-gprof \
+	--disable-sim \
+	--with-system-zlib \
+	--without-python \
+	--without-guile \
+	--without-babeltrace \
+	--without-debuginfod \
+	--disable-rpath
+
+make -j2
+make install DESTDIR="$stage"
+
+mkdir -p "$install"
+cp -a "$stage$prefix/." "$install/"

@@ -103,6 +103,145 @@ jobs:
         retention-days: 1
 
   # ---------------------------------------------------------------------------
+  # GDB
+  # ---------------------------------------------------------------------------
+
+  gdb:
+    needs: binutils
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore GDB cache
+      id: gdb-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/gdb
+          build/install/gdb
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh') }}
+
+    - name: Fetch Binutils-GDB source
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: binutils
+
+    - name: Setup MSYS2
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          bison
+          flex
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-zlib
+          mingw-w64-ucrt-x86_64-pkgconf
+
+    - name: Build GDB
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-gdb.sh
+
+    - name: Verify GDB
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./build/install/gdb/bin/gdb.exe")) {
+          throw "Missing gdb.exe"
+        }
+
+        & "./build/install/gdb/bin/gdb.exe" --version
+
+    - name: Save GDB cache
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          build/gdb
+          build/install/gdb
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh') }}
+
+    - name: Upload GDB
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-gdb
+        path: build/install/gdb/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # GNU Make
+  # ---------------------------------------------------------------------------
+
+  make:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore Make cache
+      id: make-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/make
+          build/install/make
+        key: windows-make-${{ hashFiles('sources/sources.toml', 'scripts/build-make.sh') }}
+
+    - name: Fetch Make source
+      if: steps.make-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: make
+
+    - name: Setup MSYS2
+      if: steps.make-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build Make
+      if: steps.make-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-make.sh
+
+    - name: Verify Make
+      if: steps.make-cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        if (!(Test-Path "./build/install/make/bin/make.exe")) {
+          throw "Missing make.exe"
+        }
+
+        & "./build/install/make/bin/make.exe" --version
+
+    - name: Save Make cache
+      if: steps.make-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          build/make
+          build/install/make
+        key: windows-make-${{ hashFiles('sources/sources.toml', 'scripts/build-make.sh') }}
+
+    - name: Upload Make
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-make
+        path: build/install/make/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
   # MinGW-w64 headers
   # ---------------------------------------------------------------------------
 
@@ -681,7 +820,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   package:
-    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc, make, gdb]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -691,6 +830,18 @@ jobs:
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-binutils
+        path: dist/
+
+    - name: Download Make
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-make
+        path: dist/
+
+    - name: Download GDB
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-gdb
         path: dist/
 
     - name: Download MinGW-w64 headers
@@ -727,6 +878,8 @@ jobs:
           "./dist/bin/as.exe",
           "./dist/bin/ld.exe",
           "./dist/x86_64-w64-mingw32/include/windows.h"
+          "./dist/bin/make.exe",
+          "./dist/bin/gdb.exe"
         )
 
         foreach ($path in $required) {
@@ -737,6 +890,8 @@ jobs:
 
         ./dist/bin/gcc.exe --version
         ./dist/bin/g++.exe --version
+        ./dist/bin/make.exe --version
+        ./dist/bin/gdb.exe --version
 
     - name: Upload build
       uses: actions/upload-artifact@v6
