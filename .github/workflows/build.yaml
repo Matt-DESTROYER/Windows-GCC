@@ -51,24 +51,34 @@ jobs:
       run: bash scripts/build-zlib.sh
 
     - name: Verify zlib
-      if: steps.zlib-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
-        $install = "./build/dependencies/install/zlib"
+        $prefix = "build/dependencies/install/zlib"
 
-        $dlls = @(Get-ChildItem $install -Recurse -Filter "*.dll")
-        $imports = @(Get-ChildItem $install -Recurse -Filter "*.dll.a")
+        $requiredFiles = @(
+            "$prefix/bin/zlib1.dll",
+            "$prefix/lib/libz.dll.a",
+            "$prefix/lib/libz.a",
+            "$prefix/include/zlib.h",
+            "$prefix/include/zconf.h"
+        )
 
-        if ($dlls.Count -eq 0) {
-          throw "No zlib DLL was installed."
+        foreach ($file in $requiredFiles) {
+            if (-not (Test-Path $file -PathType Leaf)) {
+                throw "Required zlib file is missing: $file"
+            }
         }
 
-        if ($imports.Count -eq 0) {
-          throw "No zlib import library was installed."
+        Write-Host "=== zlib DLL ==="
+        & objdump -f "$prefix/bin/zlib1.dll"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to inspect zlib DLL."
         }
 
-        $dlls | Select-Object FullName
-        $imports | Select-Object FullName
+        Write-Host "=== zlib installation contents ==="
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+        Write-Host "zlib installation verified."
 
     - name: Save zlib cache
       if: steps.zlib-cache.outputs.cache-hit != 'true'
