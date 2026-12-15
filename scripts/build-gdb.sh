@@ -16,7 +16,8 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
-MAKEINFO=true "$src/configure" \
+LDFLAGS="-static" MAKEINFO=true \
+"$src/configure" \
 	--build="$target" \
 	--host="$target" \
 	--target="$target" \

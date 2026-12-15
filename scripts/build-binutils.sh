@@ -12,7 +12,7 @@ cd build/binutils
 
 rm -rf "$stage"
 
-LDFLAGS="-static -static-libgcc -static-libstdc++" \
+LDFLAGS="-static" \
 MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--build="$target" \
 	--host="$target" \
@@ -24,6 +24,8 @@ MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--disable-gdb \
 	--disable-sim \
 	--disable-gprofng \
+	--disable-shared \
+	--enable-static \
 	--enable-plugins \
 	--with-system-zlib \
 	--with-zstd=yes
