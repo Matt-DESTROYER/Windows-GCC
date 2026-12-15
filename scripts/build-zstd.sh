@@ -4,19 +4,18 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/zstd"
-build="$root/build/dependencies/zstd"
 prefix="$root/build/dependencies/install/zstd"
-
-mkdir -p "$build"
 
 make -C "$src" -j"$(($(nproc) / 2))" \
 	CC=gcc \
+	TARGET_SYSTEM=Windows \
 	PREFIX="$prefix" \
 	DESTDIR= \
 	lib-release
 
-make -C "$src" \
+make -C "$src/lib" \
 	CC=gcc \
+	TARGET_SYSTEM=Windows \
 	PREFIX="$prefix" \
 	DESTDIR= \
 	install-static install-includes
