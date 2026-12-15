@@ -19,4 +19,9 @@ make -C "$src" \
 	CC=gcc \
 	PREFIX="$prefix" \
 	DESTDIR= \
-	install
+	install-static install-includes
+
+mkdir -p "$prefix/bin" "$prefix/lib"
+
+cp "$src/lib/dll/libzstd.dll" "$prefix/bin/"
+cp "$src/lib/dll/libzstd.dll.a" "$prefix/lib/"
