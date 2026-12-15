@@ -12,6 +12,7 @@ cd build/binutils
 
 rm -rf "$stage"
 
+LDFLAGS="-static -static-libgcc -static-libstdc++" \
 MAKEINFO=true ../../work/sources/binutils-gdb/configure \
 	--build="$target" \
 	--host="$target" \
