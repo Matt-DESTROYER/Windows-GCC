@@ -1,19 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 
-target=x86_64-w64-mingw32
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/zlib"
-build="$root/build/dependencies/zlib"
 prefix="$root/build/dependencies/install/zlib"
 
-mkdir -p "$build"
-cd "$build"
+make -C "$src" -f win32/Makefile.gcc \
+	-j"$(($(nproc) / 2))" \
+	SHARED_MODE=1
 
-CC=gcc "$src/configure" \
-	--prefix="$prefix" \
-	--shared
-
-make -j"$(($(nproc) / 2))"
-make install
+make -C "$src" -f win32/Makefile.gcc \
+	install \
+	SHARED_MODE=1 \
+	INCLUDE_PATH="$prefix/include" \
+	LIBRARY_PATH="$prefix/lib" \
+	BINARY_PATH="$prefix/bin"
