@@ -37,6 +37,23 @@ jobs:
       with:
         source: binutils
 
+    - name: Inspect zlib and zstd libraries
+      shell: msys2 {0}
+      run: |
+        echo "=== zlib ==="
+        ls -l /ucrt64/lib/libz*
+        file /ucrt64/lib/libz*
+
+        echo "=== zstd ==="
+        ls -l /ucrt64/lib/libzstd*
+        file /ucrt64/lib/libzstd*
+
+        echo "=== zlib archive contents ==="
+        ar t /ucrt64/lib/libz.a | head -20
+
+        echo "=== zstd archive contents ==="
+        ar t /ucrt64/lib/libzstd.a | head -20
+
     - name: Setup MSYS2
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
