@@ -1,27 +1,17 @@
-patch_make_source() {
-    local file="$1"
-    local old="$2"
-    local new="$3"
-
-    if grep -Fq "$old" "$file"; then
-        sed -i "s|$old|$new|" "$file"
-    elif grep -Fq "$new" "$file"; then
-        # Already patched; this makes the operation repeatable.
-        return 0
-    else
-        echo "ERROR: Could not find expected declaration in $file" >&2
-        return 1
-    fi
-}
-
-patch_make_source "$src/lib/fnmatch.c" \
-    'extern char *getenv ();' \
-    'extern char *getenv (const char *);'
-
-patch_make_source "$src/src/getopt.c" \
-    'extern char *getenv ();' \
-    'extern char *getenv (const char *);'
-
-patch_make_source "$src/src/getopt.h" \
-    'extern int getopt ();' \
-    'extern int getopt (int argc, char *const *argv, const char *shortopts);'
+--- a/lib/fnmatch.c
++++ b/lib/fnmatch.c
+@@ -121,7 +121,7 @@
+ # if !defined _LIBC && !defined getenv
+-extern char *getenv ();
++extern char *getenv (const char *);
+ # endif
+--- a/src/getopt.c
++++ b/src/getopt.c
+@@ -1,1 +1,1 @@
+-extern char *getenv ();
++extern char *getenv (const char *);
+--- a/src/getopt.h
++++ b/src/getopt.h
+@@ -1,1 +1,1 @@
+-extern int getopt ();
++extern int getopt (int argc, char *const *argv, const char *shortopts);

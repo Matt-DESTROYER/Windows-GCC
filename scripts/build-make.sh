@@ -16,6 +16,14 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
+patch_file="$root/patches/make/0001-fix-c23-getenv-declarations.patch"
+
+if patch --dry-run --silent --reverse -p1 -d "$src" -i "$patch_file"; then
+	echo "GNU Make compatibility patch already applied."
+else
+	patch --batch --forward -p1 -d "$src" -i "$patch_file"
+fi
+
 "$src/configure" \
 	--build="$target" \
 	--host="$target" \
