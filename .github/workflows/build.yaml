@@ -877,7 +877,7 @@ jobs:
           "./dist/bin/g++.exe",
           "./dist/bin/as.exe",
           "./dist/bin/ld.exe",
-          "./dist/x86_64-w64-mingw32/include/windows.h"
+          "./dist/x86_64-w64-mingw32/include/windows.h",
           "./dist/bin/make.exe",
           "./dist/bin/gdb.exe"
         )
