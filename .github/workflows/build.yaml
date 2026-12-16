@@ -2030,3 +2030,1003 @@ jobs:
         path: build/dependencies/install/uthash/
         if-no-files-found: error
         retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # SQLite
+  # ---------------------------------------------------------------------------
+
+  sqlite:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore SQLite cache
+      id: sqlite-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/sqlite
+        key: windows-sqlite-${{ hashFiles('sources/sqlite.toml', 'scripts/build-sqlite.sh') }}
+
+    - name: Fetch SQLite source
+      if: steps.sqlite-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/sqlite.toml
+
+    - name: Setup MSYS2
+      if: steps.sqlite-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          tcl
+
+    - name: Build SQLite
+      if: steps.sqlite-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-sqlite.sh
+
+    - name: Verify SQLite
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/sqlite"
+
+        if (!(Test-Path "$prefix/include/sqlite3.h" -PathType Leaf)) {
+            throw "Missing sqlite3.h"
+        }
+
+        Write-Host "SQLite installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save SQLite cache
+      if: steps.sqlite-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/sqlite
+        key: windows-sqlite-${{ hashFiles('sources/sqlite.toml', 'scripts/build-sqlite.sh') }}
+
+    - name: Upload SQLite
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-sqlite
+        path: build/dependencies/install/sqlite/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # cJSON
+  # ---------------------------------------------------------------------------
+
+  cjson:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore cJSON cache
+      id: cjson-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/cjson
+        key: windows-cjson-${{ hashFiles('sources/cjson.toml', 'scripts/build-cjson.sh') }}
+
+    - name: Fetch cJSON source
+      if: steps.cjson-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/cjson.toml
+
+    - name: Setup MSYS2
+      if: steps.cjson-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build cJSON
+      if: steps.cjson-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-cjson.sh
+
+    - name: Verify cJSON
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/cjson"
+
+        if (!(Test-Path "$prefix/include/cJSON.h" -PathType Leaf)) {
+            throw "Missing cJSON.h"
+        }
+
+        Write-Host "cJSON installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save cJSON cache
+      if: steps.cjson-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/cjson
+        key: windows-cjson-${{ hashFiles('sources/cjson.toml', 'scripts/build-cjson.sh') }}
+
+    - name: Upload cJSON
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-cjson
+        path: build/dependencies/install/cjson/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Jansson
+  # ---------------------------------------------------------------------------
+
+  jansson:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore Jansson cache
+      id: jansson-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/jansson
+        key: windows-jansson-${{ hashFiles('sources/jansson.toml', 'scripts/build-jansson.sh') }}
+
+    - name: Fetch Jansson source
+      if: steps.jansson-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/jansson.toml
+
+    - name: Setup MSYS2
+      if: steps.jansson-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build Jansson
+      if: steps.jansson-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-jansson.sh
+
+    - name: Verify Jansson
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/jansson"
+
+        if (!(Test-Path "$prefix/include/jansson.h" -PathType Leaf)) {
+            throw "Missing jansson.h"
+        }
+
+        Write-Host "Jansson installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save Jansson cache
+      if: steps.jansson-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/jansson
+        key: windows-jansson-${{ hashFiles('sources/jansson.toml', 'scripts/build-jansson.sh') }}
+
+    - name: Upload Jansson
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-jansson
+        path: build/dependencies/install/jansson/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # simdjson
+  # ---------------------------------------------------------------------------
+
+  simdjson:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore simdjson cache
+      id: simdjson-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/simdjson
+        key: windows-simdjson-${{ hashFiles('sources/simdjson.toml', 'scripts/build-simdjson.sh') }}
+
+    - name: Fetch simdjson source
+      if: steps.simdjson-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/simdjson.toml
+
+    - name: Setup MSYS2
+      if: steps.simdjson-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build simdjson
+      if: steps.simdjson-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-simdjson.sh
+
+    - name: Verify simdjson
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/simdjson"
+
+        if (!(Test-Path "$prefix/include/simdjson.h" -PathType Leaf)) {
+            throw "Missing simdjson.h"
+        }
+
+        Write-Host "simdjson installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save simdjson cache
+      if: steps.simdjson-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/simdjson
+        key: windows-simdjson-${{ hashFiles('sources/simdjson.toml', 'scripts/build-simdjson.sh') }}
+
+    - name: Upload simdjson
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-simdjson
+        path: build/dependencies/install/simdjson/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # RapidJSON
+  # ---------------------------------------------------------------------------
+
+  rapidjson:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore RapidJSON cache
+      id: rapidjson-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/rapidjson
+        key: windows-rapidjson-${{ hashFiles('sources/rapidjson.toml', 'scripts/build-rapidjson.sh') }}
+
+    - name: Fetch RapidJSON source
+      if: steps.rapidjson-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/rapidjson.toml
+
+    - name: Setup MSYS2
+      if: steps.rapidjson-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build RapidJSON
+      if: steps.rapidjson-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-rapidjson.sh
+
+    - name: Verify RapidJSON
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/rapidjson"
+
+        if (!(Test-Path "$prefix/include/rapidjson/rapidjson.h" -PathType Leaf)) {
+            throw "Missing rapidjson/rapidjson.h"
+        }
+
+        Write-Host "RapidJSON installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save RapidJSON cache
+      if: steps.rapidjson-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/rapidjson
+        key: windows-rapidjson-${{ hashFiles('sources/rapidjson.toml', 'scripts/build-rapidjson.sh') }}
+
+    - name: Upload RapidJSON
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-rapidjson
+        path: build/dependencies/install/rapidjson/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Expat
+  # ---------------------------------------------------------------------------
+
+  expat:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore Expat cache
+      id: expat-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/expat
+        key: windows-expat-${{ hashFiles('sources/expat.toml', 'scripts/build-expat.sh') }}
+
+    - name: Fetch Expat source
+      if: steps.expat-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/expat.toml
+
+    - name: Setup MSYS2
+      if: steps.expat-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build Expat
+      if: steps.expat-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-expat.sh
+
+    - name: Verify Expat
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/expat"
+
+        if (!(Test-Path "$prefix/include/expat.h" -PathType Leaf)) {
+            throw "Missing expat.h"
+        }
+
+        Write-Host "Expat installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save Expat cache
+      if: steps.expat-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/expat
+        key: windows-expat-${{ hashFiles('sources/expat.toml', 'scripts/build-expat.sh') }}
+
+    - name: Upload Expat
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-expat
+        path: build/dependencies/install/expat/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libxml2
+  # ---------------------------------------------------------------------------
+
+  libxml2:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libxml2 cache
+      id: libxml2-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libxml2
+        key: windows-libxml2-${{ hashFiles('sources/libxml2.toml', 'scripts/build-libxml2.sh') }}
+
+    - name: Fetch libxml2 source
+      if: steps.libxml2-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libxml2.toml
+
+    - name: Setup MSYS2
+      if: steps.libxml2-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libxml2
+      if: steps.libxml2-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libxml2.sh
+
+    - name: Verify libxml2
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libxml2"
+
+        if (!(Test-Path "$prefix/include/libxml2/libxml/parser.h" -PathType Leaf)) {
+            throw "Missing libxml2/libxml/parser.h"
+        }
+
+        Write-Host "libxml2 installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libxml2 cache
+      if: steps.libxml2-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libxml2
+        key: windows-libxml2-${{ hashFiles('sources/libxml2.toml', 'scripts/build-libxml2.sh') }}
+
+    - name: Upload libxml2
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-libxml2
+        path: build/dependencies/install/libxml2/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # pugixml
+  # ---------------------------------------------------------------------------
+
+  pugixml:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore pugixml cache
+      id: pugixml-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/pugixml
+        key: windows-pugixml-${{ hashFiles('sources/pugixml.toml', 'scripts/build-pugixml.sh') }}
+
+    - name: Fetch pugixml source
+      if: steps.pugixml-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/pugixml.toml
+
+    - name: Setup MSYS2
+      if: steps.pugixml-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build pugixml
+      if: steps.pugixml-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-pugixml.sh
+
+    - name: Verify pugixml
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/pugixml"
+
+        if (!(Test-Path "$prefix/include/pugixml.hpp" -PathType Leaf)) {
+            throw "Missing pugixml.hpp"
+        }
+
+        Write-Host "pugixml installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save pugixml cache
+      if: steps.pugixml-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/pugixml
+        key: windows-pugixml-${{ hashFiles('sources/pugixml.toml', 'scripts/build-pugixml.sh') }}
+
+    - name: Upload pugixml
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-pugixml
+        path: build/dependencies/install/pugixml/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # TinyXML-2
+  # ---------------------------------------------------------------------------
+
+  tinyxml2:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore TinyXML-2 cache
+      id: tinyxml2-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/tinyxml2
+        key: windows-tinyxml2-${{ hashFiles('sources/tinyxml2.toml', 'scripts/build-tinyxml2.sh') }}
+
+    - name: Fetch TinyXML-2 source
+      if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/tinyxml2.toml
+
+    - name: Setup MSYS2
+      if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build TinyXML-2
+      if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-tinyxml2.sh
+
+    - name: Verify TinyXML-2
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/tinyxml2"
+
+        if (!(Test-Path "$prefix/include/tinyxml2.h" -PathType Leaf)) {
+            throw "Missing tinyxml2.h"
+        }
+
+        Write-Host "TinyXML-2 installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save TinyXML-2 cache
+      if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/tinyxml2
+        key: windows-tinyxml2-${{ hashFiles('sources/tinyxml2.toml', 'scripts/build-tinyxml2.sh') }}
+
+    - name: Upload TinyXML-2
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-tinyxml2
+        path: build/dependencies/install/tinyxml2/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libyaml
+  # ---------------------------------------------------------------------------
+
+  libyaml:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libyaml cache
+      id: libyaml-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libyaml
+        key: windows-libyaml-${{ hashFiles('sources/libyaml.toml', 'scripts/build-libyaml.sh') }}
+
+    - name: Fetch libyaml source
+      if: steps.libyaml-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libyaml.toml
+
+    - name: Setup MSYS2
+      if: steps.libyaml-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libyaml
+      if: steps.libyaml-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libyaml.sh
+
+    - name: Verify libyaml
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libyaml"
+
+        if (!(Test-Path "$prefix/include/yaml.h" -PathType Leaf)) {
+            throw "Missing yaml.h"
+        }
+
+        Write-Host "libyaml installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libyaml cache
+      if: steps.libyaml-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libyaml
+        key: windows-libyaml-${{ hashFiles('sources/libyaml.toml', 'scripts/build-libyaml.sh') }}
+
+    - name: Upload libyaml
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-libyaml
+        path: build/dependencies/install/libyaml/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # yaml-cpp
+  # ---------------------------------------------------------------------------
+
+  yaml-cpp:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore yaml-cpp cache
+      id: yaml-cpp-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/yaml-cpp
+        key: windows-yaml-cpp-${{ hashFiles('sources/yaml-cpp.toml', 'scripts/build-yaml-cpp.sh') }}
+
+    - name: Fetch yaml-cpp source
+      if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/yaml-cpp.toml
+
+    - name: Setup MSYS2
+      if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build yaml-cpp
+      if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-yaml-cpp.sh
+
+    - name: Verify yaml-cpp
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/yaml-cpp"
+
+        if (!(Test-Path "$prefix/include/yaml-cpp/yaml.h" -PathType Leaf)) {
+            throw "Missing yaml-cpp/yaml.h"
+        }
+
+        Write-Host "yaml-cpp installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save yaml-cpp cache
+      if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/yaml-cpp
+        key: windows-yaml-cpp-${{ hashFiles('sources/yaml-cpp.toml', 'scripts/build-yaml-cpp.sh') }}
+
+    - name: Upload yaml-cpp
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-yaml-cpp
+        path: build/dependencies/install/yaml-cpp/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # toml++
+  # ---------------------------------------------------------------------------
+
+  tomlplusplus:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore toml++ cache
+      id: tomlplusplus-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/tomlplusplus
+        key: windows-tomlplusplus-${{ hashFiles('sources/tomlplusplus.toml', 'scripts/build-tomlplusplus.sh') }}
+
+    - name: Fetch toml++ source
+      if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/tomlplusplus.toml
+
+    - name: Setup MSYS2
+      if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build toml++
+      if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-tomlplusplus.sh
+
+    - name: Verify toml++
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/tomlplusplus"
+
+        if (!(Test-Path "$prefix/include/toml++/toml.hpp" -PathType Leaf)) {
+            throw "Missing toml++/toml.hpp"
+        }
+
+        Write-Host "toml++ installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save toml++ cache
+      if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/tomlplusplus
+        key: windows-tomlplusplus-${{ hashFiles('sources/tomlplusplus.toml', 'scripts/build-tomlplusplus.sh') }}
+
+    - name: Upload toml++
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-tomlplusplus
+        path: build/dependencies/install/tomlplusplus/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libcsv
+  # ---------------------------------------------------------------------------
+
+  libcsv:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libcsv cache
+      id: libcsv-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libcsv
+        key: windows-libcsv-${{ hashFiles('sources/libcsv.toml', 'scripts/build-libcsv.sh') }}
+
+    - name: Fetch libcsv source
+      if: steps.libcsv-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libcsv.toml
+
+    - name: Setup MSYS2
+      if: steps.libcsv-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          autoconf
+          automake
+          libtool
+
+    - name: Build libcsv
+      if: steps.libcsv-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libcsv.sh
+
+    - name: Verify libcsv
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libcsv"
+
+        if (!(Test-Path "$prefix/include/csv.h" -PathType Leaf)) {
+            throw "Missing csv.h"
+        }
+
+        Write-Host "libcsv installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libcsv cache
+      if: steps.libcsv-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libcsv
+        key: windows-libcsv-${{ hashFiles('sources/libcsv.toml', 'scripts/build-libcsv.sh') }}
+
+    - name: Upload libcsv
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-libcsv
+        path: build/dependencies/install/libcsv/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # utf8proc
+  # ---------------------------------------------------------------------------
+
+  utf8proc:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore utf8proc cache
+      id: utf8proc-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/utf8proc
+        key: windows-utf8proc-${{ hashFiles('sources/utf8proc.toml', 'scripts/build-utf8proc.sh') }}
+
+    - name: Fetch utf8proc source
+      if: steps.utf8proc-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/utf8proc.toml
+
+    - name: Setup MSYS2
+      if: steps.utf8proc-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build utf8proc
+      if: steps.utf8proc-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-utf8proc.sh
+
+    - name: Verify utf8proc
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/utf8proc"
+
+        if (!(Test-Path "$prefix/include/utf8proc.h" -PathType Leaf)) {
+            throw "Missing utf8proc.h"
+        }
+
+        Write-Host "utf8proc installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save utf8proc cache
+      if: steps.utf8proc-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/utf8proc
+        key: windows-utf8proc-${{ hashFiles('sources/utf8proc.toml', 'scripts/build-utf8proc.sh') }}
+
+    - name: Upload utf8proc
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-utf8proc
+        path: build/dependencies/install/utf8proc/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # ICU
+  # ---------------------------------------------------------------------------
+
+  icu:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore ICU cache
+      id: icu-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/icu
+        key: windows-icu-${{ hashFiles('sources/icu.toml', 'scripts/build-icu.sh') }}
+
+    - name: Fetch ICU source
+      if: steps.icu-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/icu.toml
+
+    - name: Setup MSYS2
+      if: steps.icu-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          perl
+
+    - name: Build ICU
+      if: steps.icu-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-icu.sh
+
+    - name: Verify ICU
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/icu"
+
+        if (!(Test-Path "$prefix/include/unicode/utypes.h" -PathType Leaf)) {
+            throw "Missing unicode/utypes.h"
+        }
+
+        Write-Host "ICU installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save ICU cache
+      if: steps.icu-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/icu
+        key: windows-icu-${{ hashFiles('sources/icu.toml', 'scripts/build-icu.sh') }}
+
+    - name: Upload ICU
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-icu
+        path: build/dependencies/install/icu/
+        if-no-files-found: error
+        retention-days: 1
