@@ -3,8 +3,8 @@ set -euo pipefail
 
 root="$PWD"
 
-prefix="/usr/local"
 stage="$root/build/stage/cmake"
+prefix="$stage/usr/local"
 install="$root/build/install/cmake"
 
 src="$root/work/sources/cmake-4.5.1"
@@ -25,7 +25,7 @@ LDFLAGS="-static" \
 	-DCMAKE_USE_OPENSSL=OFF
 
 make -j"$jobs"
-make install DESTDIR="$stage"
+make install
 
 mkdir -p "$install"
-cp -a "$stage$prefix/." "$install/"
+cp -a "$prefix/." "$install/"
