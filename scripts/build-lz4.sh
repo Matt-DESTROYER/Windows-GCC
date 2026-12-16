@@ -4,11 +4,10 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/lz4"
-build="$root/build/lz4"
+build="$root/build/dependencies/lz4"
 prefix="$root/build/dependencies/install/lz4"
 
-jobs="$(( $(nproc) / 2 ))"
-(( jobs > 0 )) || jobs=1
+mkdir -p "$build"
 
 cmake -S "$src/build/cmake" -B "$build" -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
@@ -19,5 +18,7 @@ cmake -S "$src/build/cmake" -B "$build" -G Ninja \
 	-DBUILD_STATIC_LIBS=ON \
 	-DLZ4_BUILD_CLI=ON
 
-cmake --build "$build" --parallel "$jobs"
+cmake --build "$build" \
+	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+
 cmake --install "$build"

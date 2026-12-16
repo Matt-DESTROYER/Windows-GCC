@@ -4,31 +4,35 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/xz"
-build="$root/build/xz"
+build="$root/build/dependencies/xz"
 prefix="$root/build/dependencies/install/xz"
 
-jobs="$(( $(nproc) / 2 ))"
-(( jobs > 0 )) || jobs=1
+mkdir -p "$build"
 
-mkdir -p "$prefix"
+cmake -S "$src" -B "$build/static" -G Ninja \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX="$prefix" \
+	-DCMAKE_INSTALL_BINDIR=bin \
+	-DCMAKE_INSTALL_LIBDIR=lib \
+	-DBUILD_SHARED_LIBS=OFF \
+	-DXZ_NLS=OFF \
+	-DXZ_DOXYGEN=OFF
 
-build_variant() {
-	local name="$1"
-	local shared="$2"
-	local build_dir="$build/$name"
+cmake --build "$build/static" \
+	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
-	cmake -S "$src" -B "$build_dir" -G Ninja \
-		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX="$prefix" \
-		-DCMAKE_INSTALL_BINDIR=bin \
-		-DCMAKE_INSTALL_LIBDIR=lib \
-		-DBUILD_SHARED_LIBS="$shared" \
-		-DXZ_NLS=OFF \
-		-DXZ_DOXYGEN=OFF
+cmake --install "$build/static"
 
-	cmake --build "$build_dir" --parallel "$jobs"
-	cmake --install "$build_dir"
-}
+cmake -S "$src" -B "$build/shared" -G Ninja \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX="$prefix" \
+	-DCMAKE_INSTALL_BINDIR=bin \
+	-DCMAKE_INSTALL_LIBDIR=lib \
+	-DBUILD_SHARED_LIBS=ON \
+	-DXZ_NLS=OFF \
+	-DXZ_DOXYGEN=OFF
 
-build_variant static OFF
-build_variant shared ON
+cmake --build "$build/shared" \
+	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+
+cmake --install "$build/shared"

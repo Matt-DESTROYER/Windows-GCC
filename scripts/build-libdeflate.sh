@@ -4,11 +4,10 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/libdeflate"
-build="$root/build/libdeflate"
+build="$root/build/dependencies/libdeflate"
 prefix="$root/build/dependencies/install/libdeflate"
 
-jobs="$(( $(nproc) / 2 ))"
-(( jobs > 0 )) || jobs=1
+mkdir -p "$build"
 
 cmake -S "$src" -B "$build" -G Ninja \
 	-DCMAKE_BUILD_TYPE=Release \
@@ -21,5 +20,7 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DLIBDEFLATE_BUILD_TESTS=OFF \
 	-DLIBDEFLATE_INSTALL=ON
 
-cmake --build "$build" --parallel "$jobs"
+cmake --build "$build" \
+	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+
 cmake --install "$build"

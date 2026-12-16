@@ -4,31 +4,35 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/xxhash"
-build="$root/build/xxhash"
+build="$root/build/dependencies/xxhash"
 prefix="$root/build/dependencies/install/xxhash"
 
-jobs="$(( $(nproc) / 2 ))"
-(( jobs > 0 )) || jobs=1
+mkdir -p "$build"
 
-mkdir -p "$prefix"
+cmake -S "$src/build/cmake" -B "$build/static" -G Ninja \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX="$prefix" \
+	-DCMAKE_INSTALL_BINDIR=bin \
+	-DCMAKE_INSTALL_LIBDIR=lib \
+	-DBUILD_SHARED_LIBS=OFF \
+	-DXXHASH_BUILD_XXHSUM=ON \
+	-DDISPATCH=ON
 
-build_variant() {
-	local name="$1"
-	local shared="$2"
-	local build_dir="$build/$name"
+cmake --build "$build/static" \
+	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
-	cmake -S "$src/build/cmake" -B "$build_dir" -G Ninja \
-		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX="$prefix" \
-		-DCMAKE_INSTALL_BINDIR=bin \
-		-DCMAKE_INSTALL_LIBDIR=lib \
-		-DBUILD_SHARED_LIBS="$shared" \
-		-DXXHASH_BUILD_XXHSUM=ON \
-		-DDISPATCH=ON
+cmake --install "$build/static"
 
-	cmake --build "$build_dir" --parallel "$jobs"
-	cmake --install "$build_dir"
-}
+cmake -S "$src/build/cmake" -B "$build/shared" -G Ninja \
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_INSTALL_PREFIX="$prefix" \
+	-DCMAKE_INSTALL_BINDIR=bin \
+	-DCMAKE_INSTALL_LIBDIR=lib \
+	-DBUILD_SHARED_LIBS=ON \
+	-DXXHASH_BUILD_XXHSUM=ON \
+	-DDISPATCH=ON
 
-build_variant static OFF
-build_variant shared ON
+cmake --build "$build/shared" \
+	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+
+cmake --install "$build/shared"
