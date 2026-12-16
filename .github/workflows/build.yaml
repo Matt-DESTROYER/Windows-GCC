@@ -968,14 +968,14 @@ jobs:
         path: build/dependencies/install/isl/
 
     - name: Download zlib
-      if: steps.binutils-cache.outputs.cache-hit != 'true'
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
-      if: steps.binutils-cache.outputs.cache-hit != 'true'
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-zstd
