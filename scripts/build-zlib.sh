@@ -7,7 +7,7 @@ src="$root/work/sources/zlib"
 prefix="$root/build/dependencies/install/zlib"
 
 make -C "$src" -f win32/Makefile.gcc \
-	-j"$(($(nproc) / 2))" \
+	-j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))" \
 	SHARED_MODE=1
 
 make -C "$src" -f win32/Makefile.gcc \

@@ -21,5 +21,5 @@ CC=gcc "$src/configure" \
 	--enable-static \
 	--disable-shared
 
-make -j"$(($(nproc) / 2))"
+make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make install

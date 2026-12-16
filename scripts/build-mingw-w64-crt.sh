@@ -22,7 +22,7 @@ rm -rf "$stage" "$install"
 	--with-sysroot="$sysroot" \
 	--with-default-msvcrt=ucrt
 
-make -j"$(($(nproc) / 2))"
+make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make install DESTDIR="$stage"
 
 mkdir -p "$install"

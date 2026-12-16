@@ -6,7 +6,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 src="$root/work/sources/zstd"
 prefix="$root/build/dependencies/install/zstd"
 
-make -C "$src" -j"$(($(nproc) / 2))" \
+make -C "$src" -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))" \
 	CC=gcc \
 	TARGET_SYSTEM=Windows \
 	PREFIX="$prefix" \

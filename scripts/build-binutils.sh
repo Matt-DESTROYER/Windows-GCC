@@ -38,7 +38,7 @@ MAKEINFO=true \
 	--with-system-zlib \
 	--with-zstd=yes
 
-make MAKEINFO=true -j"$(($(nproc) / 2))"
+make MAKEINFO=true -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make MAKEINFO=true install DESTDIR="$stage"
 
 mkdir -p "$install"

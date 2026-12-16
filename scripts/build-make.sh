@@ -31,7 +31,7 @@ LDFLAGS="-static" \
 	--prefix="$prefix" \
 	--disable-nls
 
-make -j"$(($(nproc) / 2))"
+make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make install DESTDIR="$stage"
 
 mkdir -p "$install"
