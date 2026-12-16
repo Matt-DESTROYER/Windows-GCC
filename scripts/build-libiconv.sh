@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$PWD"
 
-src="$root/work/sources/libiconv"
+src="$root/work/sources/libiconv-1.19.1"
 build="$root/build/libiconv"
 prefix="$root/build/dependencies/install/libiconv"
 
