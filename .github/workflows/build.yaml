@@ -33,7 +33,7 @@ jobs:
       if: steps.zlib-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/zlib.toml
+        manifest: sources/zlib.toml
 
     - name: Setup MSYS2
       if: steps.zlib-cache.outputs.cache-hit != 'true'
@@ -127,7 +127,7 @@ jobs:
       if: steps.zstd-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/zstd.toml
+        manifest: sources/zstd.toml
 
     - name: Setup MSYS2
       if: steps.zstd-cache.outputs.cache-hit != 'true'
@@ -203,7 +203,7 @@ jobs:
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/binutils.toml
+        manifest: sources/binutils.toml
 
     - name: Download zlib
       if: steps.binutils-cache.outputs.cache-hit != 'true'
@@ -318,7 +318,7 @@ jobs:
       if: steps.ncurses-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/ncurses.toml
+        manifest: sources/ncurses.toml
 
     - name: Setup MSYS2
       if: steps.ncurses-cache.outputs.cache-hit != 'true'
@@ -393,7 +393,7 @@ jobs:
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/gdb.toml
+        manifest: sources/gdb.toml
 
     - name: Download GMP
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -497,7 +497,7 @@ jobs:
       if: steps.make-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/make.toml
+        manifest: sources/make.toml
 
     - name: Setup MSYS2
       if: steps.make-cache.outputs.cache-hit != 'true'
@@ -564,7 +564,7 @@ jobs:
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/mingw-headers.toml
+        manifest: sources/mingw-headers.toml
 
     - name: Setup MSYS2
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
@@ -634,7 +634,7 @@ jobs:
       if: steps.gmp-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/gmp.toml
+        manifest: sources/gmp.toml
 
     - name: Setup MSYS2
       if: steps.gmp-cache.outputs.cache-hit != 'true'
@@ -697,7 +697,7 @@ jobs:
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/mpfr.toml
+        manifest: sources/mpfr.toml
 
     - name: Download GMP
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
@@ -767,7 +767,7 @@ jobs:
       if: steps.isl-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/isl.toml
+        manifest: sources/isl.toml
 
     - name: Download GMP
       if: steps.isl-cache.outputs.cache-hit != 'true'
@@ -837,7 +837,7 @@ jobs:
       if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/mpc.toml
+        manifest: sources/mpc.toml
 
     - name: Download GMP
       if: steps.mpc-cache.outputs.cache-hit != 'true'
@@ -916,7 +916,7 @@ jobs:
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/mingw-crt.toml
+        manifest: sources/mingw-crt.toml
 
     - name: Download binutils
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
@@ -1005,7 +1005,7 @@ jobs:
       if: steps.libiconv-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/libiconv.toml
+        manifest: sources/libiconv.toml
 
     - name: Setup MSYS2
       if: steps.libiconv-cache.outputs.cache-hit != 'true'
@@ -1090,7 +1090,7 @@ jobs:
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/gcc.toml
+        manifest: sources/gcc.toml
 
     - name: Download binutils
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1238,7 +1238,7 @@ jobs:
       if: steps.openssl-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/openssl.toml
+        manifest: sources/openssl.toml
 
     - name: Setup MSYS2
       if: steps.openssl-cache.outputs.cache-hit != 'true'
@@ -1349,7 +1349,7 @@ jobs:
       if: steps.cmake-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/cmake.toml
+        manifest: sources/cmake.toml
 
     - name: Download OpenSSL
       if: steps.cmake-cache.outputs.cache-hit != 'true'
@@ -1429,7 +1429,7 @@ jobs:
       if: steps.ninja-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/ninja.toml
+        manifest: sources/ninja.toml
 
     - name: Setup MSYS2
       if: steps.ninja-cache.outputs.cache-hit != 'true'
@@ -1499,7 +1499,7 @@ jobs:
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/pkgconf.toml
+        manifest: sources/pkgconf.toml
 
     - name: Setup MSYS2
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
@@ -1578,7 +1578,7 @@ jobs:
       if: steps.bzip2-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/bzip2.toml
+        manifest: sources/bzip2.toml
 
     - name: Setup MSYS2
       if: steps.bzip2-cache.outputs.cache-hit != 'true'
@@ -1658,7 +1658,7 @@ jobs:
       if: steps.xz-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/xz.toml
+        manifest: sources/xz.toml
 
     - name: Setup MSYS2
       if: steps.xz-cache.outputs.cache-hit != 'true'
@@ -1740,7 +1740,7 @@ jobs:
       if: steps.lz4-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/lz4.toml
+        manifest: sources/lz4.toml
 
     - name: Setup MSYS2
       if: steps.lz4-cache.outputs.cache-hit != 'true'
@@ -1824,7 +1824,7 @@ jobs:
       if: steps.xxhash-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/xxhash.toml
+        manifest: sources/xxhash.toml
 
     - name: Setup MSYS2
       if: steps.xxhash-cache.outputs.cache-hit != 'true'
@@ -1900,7 +1900,7 @@ jobs:
       if: steps.libdeflate-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/libdeflate.toml
+        manifest: sources/libdeflate.toml
 
     - name: Setup MSYS2
       if: steps.libdeflate-cache.outputs.cache-hit != 'true'
@@ -1976,7 +1976,7 @@ jobs:
       if: steps.uthash-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        source: sources/uthash.toml
+        manifest: sources/uthash.toml
 
     - name: Setup MSYS2
       if: steps.uthash-cache.outputs.cache-hit != 'true'
