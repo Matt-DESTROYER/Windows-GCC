@@ -341,7 +341,7 @@ jobs:
 
         $requiredFiles = @(
             "$prefix/lib/libncursesw.a",
-            "$prefix/include/ncurses.h"
+            "$prefix/include/ncursesw/ncurses.h"
         )
 
         foreach ($file in $requiredFiles) {
