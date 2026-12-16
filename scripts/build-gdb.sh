@@ -44,6 +44,7 @@ MAKEINFO=true \
 	--with-zstd=yes \
 	--with-gmp="$root/build/dependencies/install/gmp" \
 	--with-mpfr="$root/build/dependencies/install/mpfr" \
+	--with-xxhash=no \
 	--without-python \
 	--without-guile \
 	--without-babeltrace \
