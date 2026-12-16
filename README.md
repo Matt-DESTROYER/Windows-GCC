@@ -214,7 +214,9 @@ pkg-config --cflags --libs zlib
 
 Windows GCC uses GitHub Actions to build its components from source and assemble the release distribution.
 
-The build pipeline is split into independent jobs. Each job fetches its pinned source, restores a build cache when available, builds and verifies its component, then uploads the installed files for dependent jobs and release packaging.
+The build pipeline is divided into independent component jobs. Each job fetches its pinned source, restores a build cache when available, builds and verifies its component, then uploads the installed files as workflow artifacts.
+
+Dependent jobs download the artifacts they require, allowing components to be built independently without repeatedly compiling shared dependencies.
 
 ### Build Environment
 
@@ -225,13 +227,22 @@ Automated builds currently use:
 - MinGW-w64 UCRT64 development tools.
 - Bash-based component build scripts.
 - PowerShell for verification and release packaging.
-- GitHub Actions caches and workflow artifacts for sharing build outputs.
+- GitHub Actions caches for retaining successful build outputs.
+- GitHub Actions workflow artifacts for transferring components between jobs.
+
+Some component builds also require additional build utilities, including:
+
+- **Python** — Used to bootstrap Ninja.
+- **Meson** — Build system used to configure pkgconf.
+- **Ninja** — Used to compile pkgconf and install its outputs.
 
 MSYS2 provides the build tools and shell used during compilation. The installed toolchain is built for the native Windows target.
 
 ### Build Pipeline
 
-The workflow builds components in a dependency-aware order. The main groups are:
+The workflow builds components according to their dependency relationships. Independent jobs execute concurrently wherever possible.
+
+The main components and their relationships are:
 
 1. **Foundational libraries** — zlib, zstd, ncurses, GMP, MPFR, MPC and ISL.
 2. **GNU Binutils** — Builds the assembler, linker and binary utilities using zlib and zstd.
@@ -241,15 +252,15 @@ The workflow builds components in a dependency-aware order. The main groups are:
 6. **GCC** — Builds the C and C++ compiler using Binutils, MinGW-w64 and its supporting libraries.
 7. **GDB** — Builds the debugger using the Binutils-GDB source tree and its supporting libraries.
 8. **CMake** — Builds the native Windows CMake tools.
-9. **Ninja** — Builds the native Windows Ninja executable.
-10. **pkgconf** — Builds the native Windows pkgconf and pkg-config executables.
+9. **Ninja** — Bootstraps and builds the native Windows Ninja executable using Python's `configure.py`.
+10. **pkgconf** — Uses Meson for configuration and Ninja for compilation and installation, producing both `pkgconf.exe` and `pkg-config.exe`.
 11. **Release packaging** — Collects the installed components, verifies required executables and headers, creates a ZIP archive and generates its SHA-256 checksum.
 
-Independent jobs run concurrently wherever their dependencies allow.
+The build pipeline is not strictly sequential. Independent components can build simultaneously, while jobs that require previously built components wait for their dependencies.
 
 ### Build Optimisations and Verification
 
-The build system uses:
+The build system uses several mechanisms to improve build efficiency and reliability:
 
 - **Dependency-aware jobs:** Jobs declare their prerequisites so independent components can build concurrently.
 - **Build caching:** Previously built and installed outputs are restored from GitHub Actions caches.
@@ -258,6 +269,7 @@ The build system uses:
 - **Artifact sharing:** Completed components are uploaded as workflow artifacts and downloaded by dependent jobs.
 - **Verification steps:** Jobs check expected files and run key executables before publishing their artifacts.
 - **Pinned sources:** Source versions and archive checksums are maintained centrally.
+- **Centralised source management:** A single TOML manifest defines the upstream sources and their revisions or integrity checksums.
 
 ### Running a Build
 
