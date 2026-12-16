@@ -293,11 +293,91 @@ jobs:
         retention-days: 1
 
   # ---------------------------------------------------------------------------
+  # ncurses
+  # ---------------------------------------------------------------------------
+
+  ncurses:
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore ncurses cache
+      id: ncurses-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/ncurses
+        key: windows-ncurses-${{ hashFiles('sources/sources.toml', 'scripts/build-ncurses.sh') }}
+
+    - name: Fetch ncurses source
+      if: steps.ncurses-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: ncurses
+
+    - name: Setup MSYS2
+      if: steps.ncurses-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build ncurses
+      if: steps.ncurses-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-ncurses.sh
+
+    - name: Verify ncurses
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/ncurses"
+
+        $requiredFiles = @(
+            "$prefix/lib/libncursesw.a",
+            "$prefix/include/ncursesw/ncurses.h"
+        )
+
+        foreach ($file in $requiredFiles) {
+            if (-not (Test-Path $file -PathType Leaf)) {
+                throw "Required ncurses file is missing: $file"
+            }
+        }
+
+        Write-Host "=== Static ncurses library ==="
+        & ar -t "$prefix/lib/libncursesw.a" | Select-Object -First 20
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to inspect ncurses archive."
+        }
+
+        Write-Host "=== ncurses installation ==="
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+        Write-Host "ncurses installation verified."
+
+    - name: Save ncurses cache
+      if: steps.ncurses-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/ncurses
+        key: windows-ncurses-${{ hashFiles('sources/sources.toml', 'scripts/build-ncurses.sh') }}
+
+    - name: Upload ncurses
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-ncurses
+        path: build/dependencies/install/ncurses/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
   # GDB
   # ---------------------------------------------------------------------------
 
   gdb:
-    needs: [gmp, mpfr, zlib, zstd]
+    needs: [gmp, mpfr, zlib, zstd, ncurses]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -307,10 +387,8 @@ jobs:
       id: gdb-cache
       uses: actions/cache/restore@v6
       with:
-        path: |
-          build/gdb
-          build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        path: build/install/gdb
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
 
     - name: Fetch Binutils-GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -346,6 +424,13 @@ jobs:
         name: windows-gcc-zstd
         path: build/dependencies/install/zstd/
 
+    - name: Download ncurses
+      if: steps.gdb-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-ncurses
+        path: build/dependencies/install/ncurses/
+
     - name: Setup MSYS2
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
@@ -379,10 +464,8 @@ jobs:
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: |
-          build/gdb
-          build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        path: build/install/gdb
+        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6

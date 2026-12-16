@@ -83,7 +83,7 @@ def load_manifest(path: Path) -> list[dict]:
             )
 
         is_git = "repository" in source or "ref" in source
-        is_archive = "url" in source or "sha512" in source
+        is_archive = "url" in source or "sha256" in source or "sha512" in source
 
         if is_git == is_archive:
             raise FetchError(
@@ -100,18 +100,30 @@ def load_manifest(path: Path) -> list[dict]:
 
         else:
             url = source.get("url")
-            sha512 = source.get("sha512")
-
             if not isinstance(url, str) or not url.startswith("https://"):
                 raise FetchError(
                     f"{name}: archive source must have an HTTPS URL"
                 )
 
-            if not isinstance(sha512, str) or not re.fullmatch(
-                r"[0-9a-fA-F]{128}", sha512
+            hashes = [
+                (algorithm, source[algorithm])
+                for algorithm in ("sha256", "sha512")
+                if algorithm in source
+            ]
+
+            if len(hashes) != 1:
+                raise FetchError(
+                    f"{name}: archive source must specify exactly one "
+                    "of 'sha256' or 'sha512'"
+                )
+
+            algorithm, digest = hashes[0]
+            if not isinstance(digest, str) or not re.fullmatch(
+                r"[0-9a-fA-F]{%s}" % (64 if algorithm == "sha256" else 128),
+                digest,
             ):
                 raise FetchError(
-                    f"{name}: invalid SHA-512 checksum"
+                    f"{name}: invalid {algorithm.upper()} checksum"
                 )
 
     return sources
@@ -168,7 +180,8 @@ def verify_archive_existing(source: dict, destination: Path) -> None:
     name = source["name"]
     marker = destination.parent / f".{destination.name}.windows-gcc-source"
 
-    expected = f"{source['url']}\n{source['sha512'].lower()}\n"
+    algorithm = "sha256" if "sha256" in source else "sha512"
+    expected = f"{source['url']}\n{algorithm}:{source[algorithm].lower()}\n"
 
     if not destination.is_dir() or not marker.is_file():
         raise FetchError(
@@ -222,18 +235,19 @@ def fetch_archive(source: dict, destination: Path) -> None:
 
         print(f"[verify] {name}")
 
-        digest = hashlib.sha512()
+        algorithm = "sha256" if "sha256" in source else "sha512"
+        digest = hashlib.new(algorithm)
 
         with archive.open("rb") as file:
             for chunk in iter(lambda: file.read(1024 * 1024), b""):
                 digest.update(chunk)
 
         actual = digest.hexdigest()
-        expected = source["sha512"].lower()
+        expected = source[algorithm].lower()
 
         if actual != expected:
             raise FetchError(
-                f"{name}: SHA-512 checksum mismatch\n"
+                f"{name}: {algorithm.upper()} checksum mismatch\n"
                 f"  Expected: {expected}\n"
                 f"  Actual:   {actual}"
             )
@@ -268,10 +282,9 @@ def fetch_archive(source: dict, destination: Path) -> None:
         shutil.move(str(source_directory), str(destination))
 
         marker.write_text(
-            f"{source['url']}\n{expected}\n",
+            f"{source['url']}\n{algorithm}:{expected}\n",
             encoding="utf-8",
         )
-
     print(f"[done]  {name}: SHA-512 verified")
 
 
