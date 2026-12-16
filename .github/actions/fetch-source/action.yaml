@@ -18,7 +18,7 @@ runs:
       uses: actions/cache@v6
       with:
         path: work/sources
-        key: windows-source-forced-miss-${{ inputs.source }}-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
+        key: windows-source-${{ inputs.source }}-${{ hashFiles('sources/sources.toml', 'scripts/fetch.py') }}
 
     - name: Fetch source
       shell: pwsh
