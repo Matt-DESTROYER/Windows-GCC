@@ -26,6 +26,7 @@ export PATH="$root/build/install/ninja/bin:$PATH"
 
 jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
+MSYS2_ARG_CONV_EXCL='--prefix=' \
 meson setup "$build" "$src" \
 	--prefix="$prefix" \
 	--buildtype=release \
