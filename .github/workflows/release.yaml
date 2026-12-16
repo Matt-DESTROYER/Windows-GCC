@@ -20,6 +20,7 @@ jobs:
 
     steps:
     - name: Setup MSYS2 runtime
+      id: msys2
       uses: msys2/setup-msys2@v2
       with:
         msystem: UCRT64
@@ -28,8 +29,10 @@ jobs:
 
     - name: Collect runtime MSYS2 UCRT DLLs
       shell: pwsh
+      env:
+        MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
       run: |
-        $runtime = "C:\msys64\ucrt64\bin"
+        $runtime = Join-Path $env:MSYS2_LOCATION "ucrt64/bin"
         $bin = "./dist/bin"
 
         if (!(Test-Path $runtime)) {
