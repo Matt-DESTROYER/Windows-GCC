@@ -19,6 +19,29 @@ jobs:
     runs-on: windows-latest
 
     steps:
+    - name: Setup MSYS2 runtime
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Collect runtime MSYS2 UCRT DLLs
+      shell: pwsh
+      run: |
+        $runtime = "C:\msys64\ucrt64\bin"
+        $bin = "./dist/bin"
+
+        if (!(Test-Path $runtime)) {
+          throw "MSYS2 UCRT64 runtime directory not found."
+        }
+
+        New-Item -ItemType Directory -Force $bin | Out-Null
+
+        Get-ChildItem "$runtime/*.dll" | ForEach-Object {
+          Copy-Item $_.FullName $bin -Force
+        }
+
     - name: Download binutils
       uses: actions/download-artifact@v8
       with:
