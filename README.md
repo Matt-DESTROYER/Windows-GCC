@@ -4,7 +4,7 @@
 
 **A native Windows build of GCC and a collection of essential GNU development tools.**
 
-Windows GCC builds a standalone, 64-bit C and C++ development toolchain for Windows, entirely from upstream source code. It combines GCC, MinGW-w64, GNU Binutils, GDB, GNU Make and CMake into one distribution.
+Windows GCC builds a standalone, 64-bit C and C++ development toolchain for Windows, entirely from upstream source code. It combines GCC, MinGW-w64, GNU Binutils, GDB, GNU Make, CMake, Ninja and pkgconf into one distribution.
 
 The project uses an automated, dependency-aware GitHub Actions pipeline to fetch, build, verify and package each component. MSYS2 is used as the build environment; the resulting tools are native Windows executables and do not require an installed MSYS2 environment to run.
 
@@ -16,6 +16,8 @@ The project uses an automated, dependency-aware GitHub Actions pipeline to fetch
 - **GDB** — GNU debugger.
 - **GNU Make** — GNU build automation utility.
 - **CMake** — Cross-platform build system, including CTest and CPack.
+- **Ninja** — Fast, small build system.
+- **pkgconf** — Implementation of pkg-config for discovering and configuring library dependencies.
 - **UCRT support** — Uses the Universal C Runtime.
 - **MinGW-w64** — Windows headers, system libraries and runtime components.
 - **Built from source** — Major toolchain components are built from their upstream source code.
@@ -34,10 +36,12 @@ The following tools are installed into the distribution:
 | GDB | Binutils-GDB source tree (binutils-2_47) | GNU debugger |
 | GNU Make | 4.4.1 | Build automation |
 | CMake | 4.5.1 | Build-system generator, test runner and packaging tool |
+| Ninja | 1.13.2 | Build system |
+| pkgconf | 3.0.11 | pkg-config implementation |
 
 GDB and Binutils are built from the same upstream Binutils-GDB source checkout, with separate configurations.
 
-### Supporting libraries
+### Supporting Libraries
 
 The build also uses the following libraries:
 
@@ -113,6 +117,9 @@ make --version
 cmake --version
 ctest --version
 cpack --version
+ninja --version
+pkgconf --version
+pkg-config --version
 ```
 
 To inspect the compiler configuration and target:
@@ -179,7 +186,29 @@ cmake -S . -B build -G "Unix Makefiles"
 cmake --build build
 ```
 
-CTest and CPack are also included for running configured tests and creating packages. CMake is built without OpenSSL support in the current configuration.
+Alternatively, Ninja can be used as the generator:
+
+```powershell
+cmake -S . -B build -G Ninja
+cmake --build build
+```
+
+CTest and CPack are also included for running configured tests and creating packages.
+
+CMake is currently built without OpenSSL support.
+
+### Using pkg-config
+
+Both `pkgconf.exe` and `pkg-config.exe` are included.
+
+They can be used to retrieve compiler and linker flags for libraries that provide `.pc` metadata files.
+
+For example:
+
+```powershell
+pkg-config --modversion zlib
+pkg-config --cflags --libs zlib
+```
 
 ## Building From Source
 
@@ -212,7 +241,9 @@ The workflow builds components in a dependency-aware order. The main groups are:
 6. **GCC** — Builds the C and C++ compiler using Binutils, MinGW-w64 and its supporting libraries.
 7. **GDB** — Builds the debugger using the Binutils-GDB source tree and its supporting libraries.
 8. **CMake** — Builds the native Windows CMake tools.
-9. **Release packaging** — Collects the installed components, verifies required executables and headers, creates a ZIP archive and generates its SHA-256 checksum.
+9. **Ninja** — Builds the native Windows Ninja executable.
+10. **pkgconf** — Builds the native Windows pkgconf and pkg-config executables.
+11. **Release packaging** — Collects the installed components, verifies required executables and headers, creates a ZIP archive and generates its SHA-256 checksum.
 
 Independent jobs run concurrently wherever their dependencies allow.
 
@@ -268,6 +299,8 @@ Windows-GCC/
 │   ├── build-mpc.sh
 │   ├── build-mpfr.sh
 │   ├── build-ncurses.sh
+│   ├── build-ninja.sh
+│   ├── build-pkgconf.sh
 │   ├── build-zlib.sh
 │   ├── build-zstd.sh
 │   └── fetch.py
@@ -308,7 +341,6 @@ The following are not currently provided:
 - 32-bit x86 compiler targets.
 - Additional GCC language frontends such as Fortran, Ada and Objective-C.
 - A bundled IDE or graphical development environment.
-- Ninja or other alternative build-system backends.
 - Git or a bundled Unix-like shell and complete MSYS2 environment.
 - CMake OpenSSL integration in the current build configuration.
 
