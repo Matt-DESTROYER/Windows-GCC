@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import http.client
+import re
 import shutil
 import subprocess
 import sys
-import tempfile
-import tomllib
-import hashlib
-import re
 import tarfile
-import urllib.request
+import tempfile
 import time
+import tomllib
+import urllib.request
+
 from pathlib import Path
 
 
@@ -36,18 +38,27 @@ def download(name: str, url: str, output) -> None:
             with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT) as response:
                 shutil.copyfileobj(response, output)
             return
-        except OSError as error:
-            if attempt == DOWNLOAD_ATTEMPTS:
+        except urllib.error.HTTPError as error:
+            if 400 <= error.code < 500:
                 raise FetchError(
-                    f"{name}: download failed after {attempt} attempts: {error}"
+                    f"{name}: download failed: HTTP {error.code}"
                 ) from error
-            delay = 2 ** attempt
-            print(
-                f"[retry] {name}: attempt {attempt} failed ({error}); "
-                f"retrying in {delay}s",
-                flush=True,
-            )
-            time.sleep(delay)
+            failure = error
+        except (OSError, http.client.HTTPException) as error:
+            failure = error
+
+        if attempt == DOWNLOAD_ATTEMPTS:
+            raise FetchError(
+                f"{name}: download failed after {attempt} attempts: {failure}"
+            ) from failure
+
+        delay = 2 ** attempt
+        print(
+            f"[retry] {name}: attempt {attempt} failed ({failure}); "
+            f"retrying in {delay}s",
+            flush=True,
+        )
+        time.sleep(delay)
 
 
 def run_git(*args: str, cwd: Path | None = None) -> str:
@@ -250,7 +261,8 @@ def fetch_archive(source: dict, destination: Path) -> None:
 
         print(f"[download] {name}")
 
-        download(name, source["url"], archive.open("wb"))
+        with archive.open("wb") as output:
+            download(name, source["url"], output)
 
         print(f"[verify] {name}")
 
