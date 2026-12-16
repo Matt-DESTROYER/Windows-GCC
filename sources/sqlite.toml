@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "sqlite"
+repository = "https://github.com/sqlite/sqlite.git"
+ref = "version-3.53.4"
+directory = "sqlite"

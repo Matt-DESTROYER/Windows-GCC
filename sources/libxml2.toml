@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libxml2"
+repository = "https://github.com/GNOME/libxml2.git"
+ref = "v2.15.1"
+directory = "libxml2"

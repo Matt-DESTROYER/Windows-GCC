@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "cjson"
+repository = "https://github.com/DaveGamble/cJSON.git"
+ref = "v1.7.19"
+directory = "cJSON"

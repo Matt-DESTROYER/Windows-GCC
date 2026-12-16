@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "toml++"
+repository = "https://github.com/marzer/tomlplusplus.git"
+ref = "v3.4.0"
+directory = "tomlplusplus"

@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "rapidjson"
+repository = "https://github.com/Tencent/rapidjson.git"
+ref = "v1.1.0"
+directory = "rapidjson"

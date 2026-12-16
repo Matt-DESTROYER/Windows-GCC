@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "yaml-cpp"
+repository = "https://github.com/jbeder/yaml-cpp.git"
+ref = "0.8.0"
+directory = "yaml-cpp"

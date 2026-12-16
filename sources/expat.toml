@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "expat"
+repository = "https://github.com/libexpat/libexpat.git"
+ref = "R_2_11_0"
+directory = "expat"

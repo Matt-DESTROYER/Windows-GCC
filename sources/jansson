@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "jansson"
+repository = "https://github.com/akheron/jansson.git"
+ref = "v2.14.1"
+directory = "jansson"

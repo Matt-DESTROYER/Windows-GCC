@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "tinyxml2"
+repository = "https://github.com/leethomason/tinyxml2.git"
+ref = "11.0.0"
+directory = "tinyxml2"
