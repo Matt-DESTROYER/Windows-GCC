@@ -983,12 +983,97 @@ jobs:
         if-no-files-found: error
         retention-days: 1
 
+
+  # ---------------------------------------------------------------------------
+  # libiconv
+  # ---------------------------------------------------------------------------
+
+  libiconv:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libiconv cache
+      id: libiconv-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libiconv
+        key: windows-libiconv-${{ hashFiles('sources/sources.toml', 'scripts/build-libiconv.sh') }}
+
+    - name: Fetch libiconv source
+      if: steps.libiconv-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: libiconv
+
+    - name: Setup MSYS2
+      if: steps.libiconv-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build libiconv
+      if: steps.libiconv-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libiconv.sh
+
+    - name: Verify libiconv
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libiconv"
+
+        $requiredFiles = @(
+            "$prefix/bin/libiconv-2.dll",
+            "$prefix/bin/libcharset-1.dll",
+            "$prefix/lib/libiconv.dll.a",
+            "$prefix/lib/libiconv.a",
+            "$prefix/include/iconv.h"
+        )
+
+        foreach ($file in $requiredFiles) {
+            if (!(Test-Path $file -PathType Leaf)) {
+                throw "Required libiconv file is missing: $file"
+            }
+        }
+
+        Write-Host "=== libiconv DLL ==="
+        & objdump -f "$prefix/bin/libiconv-2.dll"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to inspect libiconv DLL."
+        }
+
+        Write-Host "=== libiconv installation ==="
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+        Write-Host "libiconv installation verified."
+
+    - name: Save libiconv cache
+      if: steps.libiconv-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libiconv
+        key: windows-libiconv-${{ hashFiles('sources/sources.toml', 'scripts/build-libiconv.sh') }}
+
+    - name: Upload libiconv
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-libiconv
+        path: build/dependencies/install/libiconv/
+        if-no-files-found: error
+        retention-days: 1
+
+
   # ---------------------------------------------------------------------------
   # GCC
   # ---------------------------------------------------------------------------
 
   gcc:
-    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, zlib, zstd]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, zlib, zstd, libiconv]
     runs-on: windows-latest
 
     steps:
@@ -999,7 +1084,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
 
     - name: Fetch GCC source
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1070,6 +1155,13 @@ jobs:
         name: windows-gcc-zstd
         path: build/dependencies/install/zstd/
 
+    - name: Download libiconv
+      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-libiconv
+        path: build/dependencies/install/libiconv/
+
     - name: Setup MSYS2
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
@@ -1113,7 +1205,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6

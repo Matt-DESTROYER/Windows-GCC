@@ -55,6 +55,12 @@ sha512 = "aab3bddbda96b801d0f56d2869f943157aad52a6f6e6a61745edd740234c635c38231a
 directory = "isl-0.24"
 
 [[source]]
+name = "libiconv"
+url = "https://ftp.gnu.org/gnu/libiconv/libiconv-1.19.1.tar.gz"
+sha256 = "9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab"
+directory = "libiconv-1.19.1"
+
+[[source]]
 name = "gcc"
 repository = "https://gcc.gnu.org/git/gcc.git"
 ref = "releases/gcc-16.2.0"

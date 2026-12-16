@@ -19,6 +19,7 @@ gmp="$root/build/dependencies/install/gmp"
 mpfr="$root/build/dependencies/install/mpfr"
 mpc="$root/build/dependencies/install/mpc"
 isl="$root/build/dependencies/install/isl"
+libiconv="$root/build/dependencies/install/libiconv"
 
 # use the tools we built
 export PATH="$root/build/install/binutils/bin:$PATH"
@@ -35,8 +36,8 @@ rm -rf "$stage" "$install"
 mkdir -p "$sysroot/mingw"
 cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 
-CPPFLAGS="-I$zlib/include -I$zstd/include" \
-LDFLAGS="-L$zlib/lib -L$zstd/lib" \
+CPPFLAGS="-I$zlib/include -I$zstd/include -I$libiconv/include" \
+LDFLAGS="-L$zlib/lib -L$zstd/lib -L$libiconv/lib" \
 ../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \
@@ -53,6 +54,7 @@ LDFLAGS="-L$zlib/lib -L$zstd/lib" \
 	--with-mpfr="$mpfr" \
 	--with-mpc="$mpc" \
 	--with-isl="$isl" \
+	--with-libiconv-prefix="$libiconv" \
 	--with-pkgversion="Windows-GCC" \
 	--with-bugurl="https://github.com/Matt-DESTROYER/Windows-GCC/issues" \
 	--enable-languages=c,c++ \
