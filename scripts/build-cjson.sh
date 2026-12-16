@@ -21,6 +21,7 @@ for kind in shared static; do
 	fi
 
 	cmake -S "$src" -B "$build/$kind" -G Ninja \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_INSTALL_PREFIX="$prefix" \
 		-DCMAKE_INSTALL_BINDIR=bin \
