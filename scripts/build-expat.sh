@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-src="$root/work/sources/expat"
+src="$root/work/sources/expat/expat"
 build="$root/build/dependencies/expat"
 prefix="$root/build/dependencies/install/expat"
 
