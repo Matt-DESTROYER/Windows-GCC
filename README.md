@@ -1,63 +1,61 @@
-[![Build](https://github.com/Matt-DESTROYER/Windows-GCC/actions/workflows/build.yaml/badge.svg)](https://github.com/Matt-DESTROYER/Windows-GCC/actions/workflows/build.yaml)
+# Windows DevKit
 
-# Windows GCC
+**A collection of native Windows development tools, built from source.**
 
-**A native Windows build of GCC and a collection of essential GNU development tools.**
+Windows DevKit provides a standalone collection of native Windows development tools and libraries. It brings together the GNU Compiler Collection, MinGW-w64, debugging and binary utilities, build systems, and supporting development libraries in one convenient distribution.
 
-Windows GCC builds a standalone, 64-bit C and C++ development toolchain for Windows, entirely from upstream source code. It combines GCC, MinGW-w64, GNU Binutils, GDB, GNU Make, CMake, Ninja and pkgconf into one distribution.
-
-The project uses an automated, dependency-aware GitHub Actions pipeline to fetch, build, verify and package each component. MSYS2 is used as the build environment; the resulting tools are native Windows executables and do not require an installed MSYS2 environment to run.
+The project builds its components from upstream source code using an automated, dependency-aware GitHub Actions pipeline. The resulting tools are native Windows executables and do not require an installed MSYS2 environment to run.
 
 ## Features
 
-- **Native Windows toolchain** — Builds native Windows executables targeting 64-bit Windows with MinGW-w64.
+- **Native Windows toolchain** — Builds native 64-bit Windows development tools targeting `x86_64-w64-mingw32`.
 - **GCC and G++** — C and C++ compilers from the GNU Compiler Collection.
-- **GNU Binutils** — Assembler, linker, archiver and object-file inspection utilities.
+- **MinGW-w64** — Windows headers, system libraries and runtime components.
+- **GNU Binutils** — Assembler, linker, archiver and binary inspection utilities.
 - **GDB** — GNU debugger.
 - **GNU Make** — GNU build automation utility.
 - **CMake** — Cross-platform build system, including CTest and CPack.
-- **Ninja** — Fast, small build system.
+- **Ninja** — Fast, lightweight build system.
 - **pkgconf** — Implementation of pkg-config for discovering and configuring library dependencies.
-- **UCRT support** — Uses the Universal C Runtime.
-- **MinGW-w64** — Windows headers, system libraries and runtime components.
-- **Built from source** — Major toolchain components are built from their upstream source code.
-- **Automated and reproducible inputs** — Source versions and archive checksums are maintained in a central manifest.
-- **Dependency-aware builds** — GitHub Actions builds independent components concurrently, caches successful build outputs and shares components between jobs.
+- **Supporting libraries** — Libraries used by the bundled tools, built from upstream source where applicable.
+- **Built from source** — Components are compiled from their upstream source code rather than bundled from an existing toolchain distribution.
+- **Pinned sources** — Source versions and integrity checksums are maintained in a central manifest.
+- **Automated builds** — Dependency-aware GitHub Actions workflows build, verify and package components.
 
 ## Included Components
 
-The following tools are installed into the distribution:
+### Development Tools
 
-| Component | Version / source | Description |
-|---|---|---|
-| GCC | 16.2.0 | GNU C and C++ compiler |
-| MinGW-w64 | 14.0.0 | Windows headers and runtime |
-| GNU Binutils | 2.47 | Assembler, linker and binary utilities |
-| GDB | Binutils-GDB source tree (binutils-2_47) | GNU debugger |
-| GNU Make | 4.4.1 | Build automation |
-| CMake | 4.5.1 | Build-system generator, test runner and packaging tool |
-| Ninja | 1.13.2 | Build system |
-| pkgconf | 3.0.11 | pkg-config implementation |
-
-GDB and Binutils are built from the same upstream Binutils-GDB source checkout, with separate configurations.
+| Component | Description |
+|---|---|
+| GCC / G++ | GNU C and C++ compilers |
+| MinGW-w64 | Windows headers and runtime |
+| GNU Binutils | Assembler, linker and binary utilities |
+| GDB | GNU debugger |
+| GNU Make | Build automation |
+| CMake | Build-system generator, test runner and packaging tool |
+| Ninja | Build system |
+| pkgconf | pkg-config implementation |
 
 ### Supporting Libraries
 
-The build also uses the following libraries:
+The build also includes supporting libraries used by the toolchain and its components.
 
-| Library | Version | Purpose |
-|---|---:|---|
-| GMP | 6.3.0 | Multiple-precision arithmetic |
-| MPFR | 4.2.2 | Multiple-precision floating-point arithmetic |
-| MPC | 1.3.1 | Multiple-precision complex arithmetic |
-| ISL | 0.24 | Integer Set Library |
-| zlib | 1.3.2 | Compression support |
-| zstd | 1.5.7 | Zstandard compression support |
-| ncurses | 6.6 | Terminal handling for GDB |
+| Library | Purpose |
+|---|---|
+| GMP | Multiple-precision arithmetic |
+| MPFR | Multiple-precision floating-point arithmetic |
+| MPC | Multiple-precision complex arithmetic |
+| ISL | Integer Set Library |
+| zlib | Compression support |
+| zstd | Zstandard compression support |
+| ncurses | Terminal handling |
+| OpenSSL | Cryptographic and TLS functionality |
+| xxHash | Fast non-cryptographic hashing |
 
-These libraries are built as part of the toolchain's dependency graph and are used by the components that need them. They are not all necessarily installed as standalone runtime DLLs in the final distribution.
+These libraries are built as part of the dependency graph. Depending on how each component uses them, they may be linked statically or used during the build without being installed as standalone runtime DLLs.
 
-### GNU Binutils
+## GNU Binutils
 
 The distribution includes the standard GNU binary utilities, including:
 
@@ -72,7 +70,7 @@ The distribution includes the standard GNU binary utilities, including:
 - **strip** — Removes symbols and other information from object files.
 - **windres** — Windows resource compiler.
 
-### GCC Configuration
+## GCC Configuration
 
 GCC is configured with:
 
@@ -88,19 +86,19 @@ The resulting compiler is intended for building native 64-bit Windows applicatio
 
 ## Downloading
 
-Prebuilt distributions are published through the project's [GitHub Releases](https://github.com/Matt-DESTROYER/Windows-GCC/releases) page.
+Prebuilt distributions are published through the project's [GitHub Releases](https://github.com/Matt-DESTROYER/windows-devkit/releases) page.
 
 Each release contains:
 
-- A ZIP archive containing the complete toolchain.
+- A ZIP archive containing the complete distribution.
 - A SHA-256 checksum file for verifying the downloaded archive.
 
 Download the latest release and extract it to your preferred location. Add its **bin** directory to your **PATH** to use the tools from a terminal.
 
-For example, if extracted to `C:\Tools\Windows-GCC`, add:
+For example, if extracted to `C:\Tools\Windows-DevKit`, add:
 
 ```text
-C:\Tools\Windows-GCC\bin
+C:\Tools\Windows-DevKit\bin
 ```
 
 The tools can then be used from PowerShell, Command Prompt or an IDE configured to use the toolchain.
@@ -177,7 +175,7 @@ g++ hello.cpp -o hello.exe
 
 ### Using CMake
 
-CMake is included in the distribution and can generate build files for projects using the bundled compiler and Make.
+CMake is included in the distribution and can generate build files for projects using the bundled compiler and build tools.
 
 For a project with a `CMakeLists.txt`, a basic build can be configured and compiled with:
 
@@ -195,8 +193,6 @@ cmake --build build
 
 CTest and CPack are also included for running configured tests and creating packages.
 
-CMake is currently built without OpenSSL support.
-
 ### Using pkg-config
 
 Both `pkgconf.exe` and `pkg-config.exe` are included.
@@ -212,7 +208,7 @@ pkg-config --cflags --libs zlib
 
 ## Building From Source
 
-Windows GCC uses GitHub Actions to build its components from source and assemble the release distribution.
+Windows DevKit uses GitHub Actions to build its components from source and assemble the release distribution.
 
 The build pipeline is divided into independent component jobs. Each job fetches its pinned source, restores a build cache when available, builds and verifies its component, then uploads the installed files as workflow artifacts.
 
@@ -230,31 +226,25 @@ Automated builds currently use:
 - GitHub Actions caches for retaining successful build outputs.
 - GitHub Actions workflow artifacts for transferring components between jobs.
 
-Some component builds also require additional build utilities, including:
+Some component builds also require additional build utilities, including Python, Meson and Ninja.
 
-- **Python** — Used to bootstrap Ninja.
-- **Meson** — Build system used to configure pkgconf.
-- **Ninja** — Used to compile pkgconf and install its outputs.
-
-MSYS2 provides the build tools and shell used during compilation. The installed toolchain is built for the native Windows target.
+MSYS2 provides the build tools and shell used during compilation. The installed distribution is built for the native Windows target and does not depend on the MSYS2 runtime.
 
 ### Build Pipeline
 
 The workflow builds components according to their dependency relationships. Independent jobs execute concurrently wherever possible.
 
-The main components and their relationships are:
+The build process broadly consists of:
 
-1. **Foundational libraries** — zlib, zstd, ncurses, GMP, MPFR, MPC and ISL.
-2. **GNU Binutils** — Builds the assembler, linker and binary utilities using zlib and zstd.
+1. **Foundational libraries** — Builds libraries required by the toolchain and its components.
+2. **GNU Binutils** — Builds the assembler, linker and binary utilities.
 3. **MinGW-w64 headers** — Builds the Windows development headers.
 4. **GNU Make** — Builds the native Windows version of Make.
-5. **MinGW-w64 CRT** — Builds the Windows runtime against the headers and Binutils.
+5. **MinGW-w64 CRT** — Builds the Windows runtime against the headers and required tools.
 6. **GCC** — Builds the C and C++ compiler using Binutils, MinGW-w64 and its supporting libraries.
-7. **GDB** — Builds the debugger using the Binutils-GDB source tree and its supporting libraries.
-8. **CMake** — Builds the native Windows CMake tools.
-9. **Ninja** — Bootstraps and builds the native Windows Ninja executable using Python's `configure.py`.
-10. **pkgconf** — Uses Meson for configuration and Ninja for compilation and installation, producing both `pkgconf.exe` and `pkg-config.exe`.
-11. **Release packaging** — Collects the installed components, verifies required executables and headers, creates a ZIP archive and generates its SHA-256 checksum.
+7. **GDB** — Builds the debugger and its supporting libraries.
+8. **Additional development tools** — Builds CMake, Ninja, pkgconf and other included utilities.
+9. **Release packaging** — Collects the installed components, verifies required files, creates a ZIP archive and generates its SHA-256 checksum.
 
 The build pipeline is not strictly sequential. Independent components can build simultaneously, while jobs that require previously built components wait for their dependencies.
 
@@ -269,7 +259,7 @@ The build system uses several mechanisms to improve build efficiency and reliabi
 - **Artifact sharing:** Completed components are uploaded as workflow artifacts and downloaded by dependent jobs.
 - **Verification steps:** Jobs check expected files and run key executables before publishing their artifacts.
 - **Pinned sources:** Source versions and archive checksums are maintained centrally.
-- **Centralised source management:** A single TOML manifest defines the upstream sources and their revisions or integrity checksums.
+- **Centralised source management:** A single TOML manifest defines upstream sources and their revisions or integrity checksums.
 
 ### Running a Build
 
@@ -284,37 +274,15 @@ A manual build verifies and uploads its component artifacts but does not publish
 The repository is organised around component build scripts, source definitions and GitHub Actions automation.
 
 ```text
-Windows-GCC/
+windows-devkit/
 ├── .github/
 │   ├── actions/
-│   │   └── fetch-source/
-│   │       └── action.yaml
 │   └── workflows/
-│       ├── build.yaml
-│       ├── inspect-toolchain.yaml
-│       └── release.yaml
 │
 ├── patches/
-│   └── make/
-│       └── 0001-fix-c23-getenv-declarations.patch
 │
 ├── scripts/
-│   ├── build-binutils.sh
-│   ├── build-cmake.sh
-│   ├── build-gcc.sh
-│   ├── build-gdb.sh
-│   ├── build-gmp.sh
-│   ├── build-isl.sh
-│   ├── build-make.sh
-│   ├── build-mingw-w64-crt.sh
-│   ├── build-mingw-w64-headers.sh
-│   ├── build-mpc.sh
-│   ├── build-mpfr.sh
-│   ├── build-ncurses.sh
-│   ├── build-ninja.sh
-│   ├── build-pkgconf.sh
-│   ├── build-zlib.sh
-│   ├── build-zstd.sh
+│   ├── build-*.sh
 │   └── fetch.py
 │
 ├── sources/
@@ -334,35 +302,35 @@ The source-fetching action and `scripts/fetch.py` use this manifest to obtain an
 
 Each major component has its own build script under `scripts/`. These scripts handle configuration, compilation, installation and staging of the resulting binaries and libraries.
 
-The Make compatibility patch is kept separately under `patches/make/`, rather than being embedded in the build script.
+Required patches are kept separately under `patches/`, rather than being embedded in build scripts.
 
 ### GitHub Actions
 
-The `.github/workflows` directory contains:
+The `.github/workflows` directory contains the automation for:
 
-- **build.yaml** — Main component build, verification, caching and artifact pipeline.
-- **release.yaml** — Assembles successful tagged builds and publishes GitHub Releases.
-- **inspect-toolchain.yaml** — Manually inspects the runner's available Windows toolchain and runtime dependencies.
+- Building and verifying individual components.
+- Managing build caches and workflow artifacts.
+- Inspecting the runner's available Windows toolchain.
+- Assembling and publishing releases.
 
-## Current Limitations
+## Current Scope
 
-Windows GCC is focused on providing a native 64-bit Windows C and C++ development toolchain and a useful set of supporting build tools.
+Windows DevKit is focused on providing a native 64-bit Windows development environment centred around C and C++, together with useful supporting tools and libraries.
 
-The following are not currently provided:
+The current distribution does not aim to provide:
 
 - 32-bit x86 compiler targets.
 - Additional GCC language frontends such as Fortran, Ada and Objective-C.
 - A bundled IDE or graphical development environment.
-- Git or a bundled Unix-like shell and complete MSYS2 environment.
-- CMake OpenSSL integration in the current build configuration.
+- A complete Unix-like shell environment or MSYS2 installation.
 
-Additional tools, targets and development capabilities may be added in the future.
+Additional tools, libraries and development capabilities may be added in the future.
 
 ## Contributing
 
 Contributions, bug reports and suggestions are welcome!
 
-If you encounter an issue with the build process or the resulting toolchain, please open an issue on the [GitHub issue tracker](https://github.com/Matt-DESTROYER/Windows-GCC/issues).
+If you encounter an issue with the build process or the resulting distribution, please open an issue on the [GitHub issue tracker](https://github.com/Matt-DESTROYER/windows-devkit/issues).
 
 When contributing, please consider the following:
 
@@ -374,10 +342,10 @@ When contributing, please consider the following:
 
 ## License
 
-Windows GCC is distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
+Windows DevKit is distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE) for details.
 
 Individual components included in the distribution are subject to their respective upstream licenses.
 
 ---
 
-**Windows GCC** — Building the GNU toolchain, natively for Windows.
+**Windows DevKit** — A native Windows development toolkit, built from source.
