@@ -252,7 +252,8 @@ jobs:
 
         $bin = "./build/install/binutils/bin"
 
-        & "C:/msys64/ucrt64/bin/objdump.exe" -p "$bin/objdump.exe" |
+        $hostObjdump = Get-Command objdump.exe -ErrorAction Stop
+        & $hostObjdump.Source -p "$bin/objdump.exe" |
           Select-String "DLL Name"
 
         Write-Host "Checking objdump..."
