@@ -1216,10 +1216,121 @@ jobs:
         retention-days: 7
 
   # ---------------------------------------------------------------------------
+  # OpenSSL
+  # ---------------------------------------------------------------------------
+
+  openssl:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore OpenSSL cache
+      id: openssl-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/openssl
+          build/dependencies/install/openssl
+        key: windows-openssl-${{ hashFiles('sources/sources.toml', 'scripts/build-openssl.sh') }}
+
+    - name: Fetch OpenSSL source
+      if: steps.openssl-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: openssl
+
+    - name: Setup MSYS2
+      if: steps.openssl-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          nasm
+          perl
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build OpenSSL
+      if: steps.openssl-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-openssl.sh
+
+    - name: Verify OpenSSL
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/openssl"
+
+        $requiredFiles = @(
+            "$prefix/lib/libcrypto.a",
+            "$prefix/lib/libssl.a",
+            "$prefix/lib/libcrypto.dll.a",
+            "$prefix/lib/libssl.dll.a",
+            "$prefix/include/openssl/ssl.h",
+            "$prefix/include/openssl/crypto.h"
+        )
+
+        foreach ($file in $requiredFiles) {
+            if (-not (Test-Path $file -PathType Leaf)) {
+                throw "Required OpenSSL file is missing: $file"
+            }
+        }
+
+        $dlls = @(Get-ChildItem $prefix -Recurse -Filter "*.dll")
+
+        if ($dlls.Count -eq 0) {
+            throw "No OpenSSL DLLs were installed."
+        }
+
+        Write-Host "=== OpenSSL DLLs ==="
+        $dlls | Select-Object FullName
+
+        foreach ($dll in $dlls) {
+            & objdump -f $dll.FullName
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "Failed to inspect $($dll.Name)"
+            }
+        }
+
+        $openssl = "$prefix/bin/openssl.exe"
+
+        if (-not (Test-Path $openssl)) {
+            throw "Missing openssl.exe"
+        }
+
+        & $openssl version
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "OpenSSL executable failed."
+        }
+
+        Write-Host "OpenSSL installation verified."
+
+    - name: Save OpenSSL cache
+      if: steps.openssl-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          build/openssl
+          build/dependencies/install/openssl
+        key: windows-openssl-${{ hashFiles('sources/sources.toml', 'scripts/build-openssl.sh') }}
+
+    - name: Upload OpenSSL
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-openssl
+        path: build/dependencies/install/openssl/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
   # CMake
   # ---------------------------------------------------------------------------
 
   cmake:
+    needs: openssl
     runs-on: windows-latest
 
     steps:
@@ -1232,13 +1343,20 @@ jobs:
         path: |
           build/cmake
           build/install/cmake
-        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh') }}
+        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
 
     - name: Fetch CMake source
       if: steps.cmake-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         source: cmake
+
+    - name: Download OpenSSL
+      if: steps.cmake-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-openssl
+        path: build/dependencies/install/openssl/
 
     - name: Setup MSYS2
       if: steps.cmake-cache.outputs.cache-hit != 'true'
@@ -1280,7 +1398,7 @@ jobs:
         path: |
           build/cmake
           build/install/cmake
-        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh') }}
+        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
 
     - name: Upload CMake
       uses: actions/upload-artifact@v6

@@ -10,6 +10,8 @@ install="$root/build/install/cmake"
 src="$root/work/sources/cmake-4.5.1"
 build="$root/build/cmake"
 
+openssl_prefix="$root/build/dependencies/install/openssl"
+
 mkdir -p "$build"
 cd "$build"
 
@@ -19,10 +21,12 @@ jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
 LDFLAGS="-static" \
 "$src/bootstrap" \
-	--prefix="$prefix" \
-	--parallel="$jobs" \
-	-- \
-	-DCMAKE_USE_OPENSSL=OFF
+    --prefix="$prefix" \
+    --parallel="$jobs" \
+    -- \
+    -DCMAKE_USE_OPENSSL=ON \
+    -DOPENSSL_ROOT_DIR="$openssl_prefix" \
+    -DOPENSSL_USE_STATIC_LIBS=TRUE
 
 make -j"$jobs"
 make install
