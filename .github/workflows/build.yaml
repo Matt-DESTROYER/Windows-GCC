@@ -1121,3 +1121,78 @@ jobs:
         path: build/install/gcc/
         if-no-files-found: error
         retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # CMake
+  # ---------------------------------------------------------------------------
+
+  cmake:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore CMake cache
+      id: cmake-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/cmake
+          build/install/cmake
+        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh') }}
+
+    - name: Fetch CMake source
+      if: steps.cmake-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: cmake
+
+    - name: Setup MSYS2
+      if: steps.cmake-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build CMake
+      if: steps.cmake-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-cmake.sh
+
+    - name: Verify CMake
+      shell: pwsh
+      run: |
+        $bin = "./build/install/cmake/bin"
+
+        foreach ($tool in @("cmake.exe", "ctest.exe", "cpack.exe")) {
+          if (!(Test-Path "$bin/$tool")) {
+            throw "Missing CMake executable: $tool"
+          }
+
+          Write-Host "Checking $tool..."
+          & "$bin/$tool" --version
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "$tool failed."
+          }
+        }
+
+    - name: Save CMake cache
+      if: steps.cmake-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          build/cmake
+          build/install/cmake
+        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh') }}
+
+    - name: Upload CMake
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-cmake
+        path: build/install/cmake/
+        if-no-files-found: error
+        retention-days: 1

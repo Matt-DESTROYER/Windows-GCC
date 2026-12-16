@@ -98,6 +98,15 @@ jobs:
         New-Item -ItemType Directory -Force "$sysroot/mingw" | Out-Null
         Copy-Item -Recurse -Force "$sysroot/include", "$sysroot/lib" "$sysroot/mingw/"
 
+    - name: Download CMake
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-cmake
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: dist/
+
     - name: Verify distribution
       shell: pwsh
       run: |
@@ -108,7 +117,10 @@ jobs:
           "./dist/bin/ld.exe",
           "./dist/x86_64-w64-mingw32/include/windows.h",
           "./dist/bin/make.exe",
-          "./dist/bin/gdb.exe"
+          "./dist/bin/gdb.exe",
+          "./dist/bin/cmake.exe",
+          "./dist/bin/ctest.exe",
+          "./dist/bin/cpack.exe"
         )
 
         foreach ($path in $required) {
@@ -121,6 +133,10 @@ jobs:
         ./dist/bin/g++.exe --version
         ./dist/bin/make.exe --version
         ./dist/bin/gdb.exe --version
+
+        ./dist/bin/cmake.exe --version
+        ./dist/bin/ctest.exe --version
+        ./dist/bin/cpack.exe --version
 
     - name: Package release
       shell: pwsh
