@@ -13,7 +13,8 @@ install="$root/build/install/gcc"
 src="$root/work/sources/gcc"
 build="$root/build/gcc"
 
-zlib="$root/build/dependencies/install/zlib"
+zlib="$PWD/build/dependencies/install/zlib"
+zstd="$PWD/build/dependencies/install/zstd"
 gmp="$root/build/dependencies/install/gmp"
 mpfr="$root/build/dependencies/install/mpfr"
 mpc="$root/build/dependencies/install/mpc"
@@ -34,8 +35,8 @@ rm -rf "$stage" "$install"
 mkdir -p "$sysroot/mingw"
 cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 
-CPPFLAGS="-I$zlib/include" \
-LDFLAGS="-L$zlib/lib" \
+CPPFLAGS="-I$zlib/include -I$zstd/include" \
+LDFLAGS="-L$zlib/lib -L$zstd/lib" \
 ../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \

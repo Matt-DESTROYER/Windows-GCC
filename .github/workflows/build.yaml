@@ -899,7 +899,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gcc:
-    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, zlib]
+    needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, zlib, zstd]
     runs-on: [self-hosted, Windows, X64]
 
     steps:
@@ -912,7 +912,7 @@ jobs:
         path: |
           build/gcc
           build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Fetch GCC source
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -970,11 +970,18 @@ jobs:
         path: build/dependencies/install/isl/
 
     - name: Download zlib
-      if: steps.gcc-cache.outputs.cache-hit != 'true'
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v6
       with:
         name: windows-gcc-zlib
         path: build/dependencies/install/zlib/
+
+    - name: Download zstd
+      if: steps.binutils-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-zstd
+        path: build/dependencies/install/zstd/
 
     - name: Setup MSYS2
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1021,7 +1028,7 @@ jobs:
         path: |
           build/gcc
           build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6
