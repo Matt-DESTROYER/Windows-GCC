@@ -207,14 +207,14 @@ jobs:
 
     - name: Download zlib
       if: steps.binutils-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
       if: steps.binutils-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zstd
         path: build/dependencies/install/zstd/
@@ -397,35 +397,35 @@ jobs:
 
     - name: Download GMP
       if: steps.gdb-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
       if: steps.gdb-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Download zlib
       if: steps.gdb-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
       if: steps.gdb-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zstd
         path: build/dependencies/install/zstd/
 
     - name: Download ncurses
       if: steps.gdb-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-ncurses
         path: build/dependencies/install/ncurses/
@@ -701,7 +701,7 @@ jobs:
 
     - name: Download GMP
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
@@ -771,7 +771,7 @@ jobs:
 
     - name: Download GMP
       if: steps.isl-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
@@ -841,14 +841,14 @@ jobs:
 
     - name: Download GMP
       if: steps.mpc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
       if: steps.mpc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mpfr
         path: build/dependencies/install/mpfr/
@@ -920,14 +920,14 @@ jobs:
 
     - name: Download binutils
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-binutils
         path: build/install/binutils/
 
     - name: Download MinGW-w64 headers
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mingw-headers
         path: dist/x86_64-w64-mingw32/
@@ -1009,63 +1009,63 @@ jobs:
 
     - name: Download binutils
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-binutils
         path: build/install/binutils/
 
     - name: Download MinGW-w64 headers
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mingw-headers
         path: dist/x86_64-w64-mingw32/
 
     - name: Download MinGW-w64 CRT
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mingw-crt
         path: dist/x86_64-w64-mingw32/
 
     - name: Download GMP
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Download MPC
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mpc
         path: build/dependencies/install/mpc/
 
     - name: Download ISL
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-isl
         path: build/dependencies/install/isl/
 
     - name: Download zlib
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
       if: steps.gcc-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zstd
         path: build/dependencies/install/zstd/

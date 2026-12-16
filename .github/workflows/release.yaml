@@ -20,7 +20,7 @@ jobs:
 
     steps:
     - name: Download binutils
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-binutils
         run-id: ${{ github.event.workflow_run.id }}
@@ -29,7 +29,7 @@ jobs:
         path: dist/
 
     - name: Download Make
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-make
         run-id: ${{ github.event.workflow_run.id }}
@@ -38,7 +38,7 @@ jobs:
         path: dist/
 
     - name: Download GDB
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-gdb
         run-id: ${{ github.event.workflow_run.id }}
@@ -47,7 +47,7 @@ jobs:
         path: dist/
 
     - name: Download zlib
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zlib
         run-id: ${{ github.event.workflow_run.id }}
@@ -56,7 +56,7 @@ jobs:
         path: dist/
 
     - name: Download zstd
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-zstd
         run-id: ${{ github.event.workflow_run.id }}
@@ -65,7 +65,7 @@ jobs:
         path: dist/
 
     - name: Download MinGW-w64 headers
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mingw-headers
         run-id: ${{ github.event.workflow_run.id }}
@@ -74,7 +74,7 @@ jobs:
         path: dist/x86_64-w64-mingw32/
 
     - name: Download MinGW-w64 CRT
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-mingw-crt
         run-id: ${{ github.event.workflow_run.id }}
@@ -83,7 +83,7 @@ jobs:
         path: dist/x86_64-w64-mingw32/
 
     - name: Download GCC
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-installed
         run-id: ${{ github.event.workflow_run.id }}
@@ -99,7 +99,7 @@ jobs:
         Copy-Item -Recurse -Force "$sysroot/include", "$sysroot/lib" "$sysroot/mingw/"
 
     - name: Download CMake
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-cmake
         run-id: ${{ github.event.workflow_run.id }}
@@ -108,7 +108,7 @@ jobs:
         path: dist/
 
     - name: Download Ninja
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-ninja
         run-id: ${{ github.event.workflow_run.id }}
@@ -117,7 +117,7 @@ jobs:
         path: dist/
 
     - name: Download pkgconf
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: windows-gcc-pkgconf
         run-id: ${{ github.event.workflow_run.id }}
