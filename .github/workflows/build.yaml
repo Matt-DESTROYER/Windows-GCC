@@ -2004,8 +2004,7 @@ jobs:
             "utlist.h",
             "utstring.h",
             "utringbuffer.h",
-            "utstack.h",
-            "utvector.h"
+            "utstack.h"
         )
 
         foreach ($header in $headers) {
