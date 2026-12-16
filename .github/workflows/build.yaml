@@ -909,9 +909,7 @@ jobs:
       id: gcc-cache
       uses: actions/cache/restore@v6
       with:
-        path: |
-          build/gcc
-          build/install/gcc
+        path: build/install/gcc
         key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Fetch GCC source
@@ -1025,9 +1023,7 @@ jobs:
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
       with:
-        path: |
-          build/gcc
-          build/install/gcc
+        path: build/install/gcc
         key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Upload GCC
