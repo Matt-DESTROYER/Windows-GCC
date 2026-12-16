@@ -80,6 +80,13 @@ jobs:
 
         Write-Host "zlib installation verified."
 
+    - name: Clean source checkout
+      if: always()
+      shell: pwsh
+      run: |
+        git -C work/sources/zlib reset --hard HEAD
+        git -C work/sources/zlib clean -fdx
+
     - name: Save zlib cache
       if: steps.zlib-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@v6
@@ -424,6 +431,13 @@ jobs:
       if: steps.make-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash scripts/build-make.sh
+
+    - name: Clean source checkout
+      if: always()
+      shell: pwsh
+      run: |
+        git -C work/sources/make reset --hard HEAD
+        git -C work/sources/make clean -fdx
 
     - name: Verify Make
       if: steps.make-cache.outputs.cache-hit != 'true'
