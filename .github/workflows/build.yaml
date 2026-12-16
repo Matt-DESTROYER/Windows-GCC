@@ -1197,3 +1197,153 @@ jobs:
         path: build/install/cmake/
         if-no-files-found: error
         retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # Ninja
+  # ---------------------------------------------------------------------------
+
+  ninja:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore Ninja cache
+      id: ninja-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/install/ninja
+        key: windows-ninja-${{ hashFiles('sources/sources.toml', 'scripts/build-ninja.sh') }}
+
+    - name: Fetch Ninja source
+      if: steps.ninja-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: ninja
+
+    - name: Setup MSYS2
+      if: steps.ninja-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          python
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build Ninja
+      if: steps.ninja-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-ninja.sh
+
+    - name: Verify Ninja
+      shell: pwsh
+      run: |
+        $ninja = "./build/install/ninja/bin/ninja.exe"
+
+        if (!(Test-Path $ninja)) {
+          throw "Missing ninja.exe"
+        }
+
+        & $ninja --version
+        if ($LASTEXITCODE -ne 0) {
+          throw "Ninja failed."
+        }
+
+    - name: Save Ninja cache
+      if: steps.ninja-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/install/ninja
+        key: windows-ninja-${{ hashFiles('sources/sources.toml', 'scripts/build-ninja.sh') }}
+
+    - name: Upload Ninja
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-ninja
+        path: build/install/ninja/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # pkgconf
+  # ---------------------------------------------------------------------------
+
+  pkgconf:
+    needs: [ninja]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore pkgconf cache
+      id: pkgconf-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          build/pkgconf
+          build/install/pkgconf
+        key: windows-pkgconf-${{ hashFiles('sources/sources.toml', 'scripts/build-pkgconf.sh') }}
+
+    - name: Fetch pkgconf source
+      if: steps.pkgconf-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: pkgconf
+
+    - name: Download Ninja
+      if: steps.pkgconf-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-ninja
+        path: build/install/ninja/
+
+    - name: Setup MSYS2
+      if: steps.pkgconf-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          meson
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build pkgconf
+      if: steps.pkgconf-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-pkgconf.sh
+
+    - name: Verify pkgconf
+      shell: pwsh
+      run: |
+        $bin = "./build/install/pkgconf/bin"
+
+        foreach ($tool in @("pkgconf.exe", "pkg-config.exe")) {
+          if (!(Test-Path "$bin/$tool")) {
+            throw "Missing $tool"
+          }
+
+          & "$bin/$tool" --version
+          if ($LASTEXITCODE -ne 0) {
+            throw "$tool failed."
+          }
+        }
+
+    - name: Save pkgconf cache
+      if: steps.pkgconf-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          build/pkgconf
+          build/install/pkgconf
+        key: windows-pkgconf-${{ hashFiles('sources/sources.toml', 'scripts/build-pkgconf.sh') }}
+
+    - name: Upload pkgconf
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-pkgconf
+        path: build/install/pkgconf/
+        if-no-files-found: error
+        retention-days: 1

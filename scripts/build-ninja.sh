@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+
+root="$PWD"
+
+src="$root/work/sources/ninja"
+install="$root/build/install/ninja"
+
+rm -rf "$install"
+mkdir -p "$install/bin"
+
+cd "$src"
+
+python configure.py --bootstrap
+
+cp ninja.exe "$install/bin/ninja.exe"

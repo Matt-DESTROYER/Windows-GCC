@@ -107,6 +107,24 @@ jobs:
         repository: ${{ github.repository }}
         path: dist/
 
+    - name: Download Ninja
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-ninja
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: dist/
+
+    - name: Download pkgconf
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-gcc-pkgconf
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: dist/
+
     - name: Verify distribution
       shell: pwsh
       run: |
@@ -120,7 +138,10 @@ jobs:
           "./dist/bin/gdb.exe",
           "./dist/bin/cmake.exe",
           "./dist/bin/ctest.exe",
-          "./dist/bin/cpack.exe"
+          "./dist/bin/cpack.exe",
+          "./dist/bin/ninja.exe",
+          "./dist/bin/pkgconf.exe",
+          "./dist/bin/pkg-config.exe"
         )
 
         foreach ($path in $required) {
@@ -137,6 +158,10 @@ jobs:
         ./dist/bin/cmake.exe --version
         ./dist/bin/ctest.exe --version
         ./dist/bin/cpack.exe --version
+
+        ./dist/bin/ninja.exe --version
+        ./dist/bin/pkgconf.exe --version
+        ./dist/bin/pkg-config.exe --version
 
     - name: Package release
       shell: pwsh

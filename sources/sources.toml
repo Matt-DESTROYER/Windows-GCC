@@ -71,3 +71,15 @@ name = "cmake"
 url = "https://cmake.org/files/v4.5/cmake-4.5.1.tar.gz"
 sha256 = "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e"
 directory = "cmake-4.5.1"
+
+[[source]]
+name = "ninja"
+repository = "https://github.com/ninja-build/ninja.git"
+ref = "v1.13.2"
+directory = "ninja"
+
+[[source]]
+name = "pkgconf"
+repository = "https://github.com/pkgconf/pkgconf.git"
+ref = "pkgconf-3.0.11"
+directory = "pkgconf"
