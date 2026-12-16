@@ -6,6 +6,11 @@ src="$root/work/sources/icu/icu4c/source"
 build="$root/build/dependencies/icu"
 prefix="$root/build/dependencies/install/icu"
 
+sed -i \
+	-e "s/2022'02/202202/g" \
+	-e "s/2021'10/202110/g" \
+	"$src/common/unicode/utfiterator.h"
+
 mkdir -p "$build"
 rm -rf "$prefix"
 mkdir -p "$prefix"

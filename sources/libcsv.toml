@@ -3,5 +3,5 @@ version = 1
 [[source]]
 name = "libcsv"
 repository = "https://github.com/rgamble/libcsv.git"
-ref = "libcsv-3.0.3"
+ref = "master"
 directory = "libcsv"
