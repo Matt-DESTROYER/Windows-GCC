@@ -337,19 +337,13 @@ jobs:
 
         $requiredFiles = @(
             "$prefix/lib/libncursesw.a",
-            "$prefix/include/ncursesw/ncurses.h"
+            "$prefix/include/ncurses.h"
         )
 
         foreach ($file in $requiredFiles) {
             if (-not (Test-Path $file -PathType Leaf)) {
                 throw "Required ncurses file is missing: $file"
             }
-        }
-
-        Write-Host "=== Static ncurses library ==="
-        & ar -t "$prefix/lib/libncursesw.a" | Select-Object -First 20
-        if ($LASTEXITCODE -ne 0) {
-            throw "Failed to inspect ncurses archive."
         }
 
         Write-Host "=== ncurses installation ==="

@@ -182,6 +182,7 @@ def verify_archive_existing(source: dict, destination: Path) -> None:
 
     algorithm = "sha256" if "sha256" in source else "sha512"
     expected = f"{source['url']}\n{algorithm}:{source[algorithm].lower()}\n"
+    legacy = f"{source['url']}\n{source[algorithm].lower()}\n"
 
     if not destination.is_dir() or not marker.is_file():
         raise FetchError(
@@ -196,7 +197,7 @@ def verify_archive_existing(source: dict, destination: Path) -> None:
             f"{name}: could not read archive verification marker: {error}"
         ) from error
 
-    if actual != expected:
+    if actual not in (expected, legacy):
         raise FetchError(
             f"{name}: existing archive source does not match the manifest"
         )
@@ -285,7 +286,8 @@ def fetch_archive(source: dict, destination: Path) -> None:
             f"{source['url']}\n{algorithm}:{expected}\n",
             encoding="utf-8",
         )
-    print(f"[done]  {name}: SHA-512 verified")
+
+    print(f"[done]  {name}: {algorithm.upper()} verified")
 
 
 def fetch_source(source: dict) -> None:
