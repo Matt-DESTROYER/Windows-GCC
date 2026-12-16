@@ -239,6 +239,8 @@ jobs:
           }
         }
 
+        cp "$src/COPYING" "$prefix/LICENSE"
+
     - name: Verify distribution
       shell: pwsh
       run: |
