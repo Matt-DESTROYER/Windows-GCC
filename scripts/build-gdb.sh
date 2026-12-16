@@ -52,7 +52,9 @@ MAKEINFO=true \
 	--without-guile \
 	--without-babeltrace \
 	--without-debuginfod \
-	--disable-rpath
+	--disable-rpath \
+	--enable-tui \
+	--with-curses
 
 make MAKEINFO=true -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make MAKEINFO=true install DESTDIR="$stage"
