@@ -1271,7 +1271,6 @@ jobs:
   # ---------------------------------------------------------------------------
 
   pkgconf:
-    needs: [ninja]
     runs-on: windows-latest
 
     steps:
@@ -1292,13 +1291,6 @@ jobs:
       with:
         source: pkgconf
 
-    - name: Download Ninja
-      if: steps.pkgconf-cache.outputs.cache-hit != 'true'
-      uses: actions/download-artifact@v6
-      with:
-        name: windows-gcc-ninja
-        path: build/install/ninja/
-
     - name: Setup MSYS2
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
       uses: msys2/setup-msys2@v2
@@ -1308,6 +1300,7 @@ jobs:
         install: >-
           base-devel
           meson
+          ninja
           mingw-w64-ucrt-x86_64-toolchain
 
     - name: Build pkgconf
