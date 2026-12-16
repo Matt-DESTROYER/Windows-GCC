@@ -12,7 +12,7 @@ import hashlib
 import re
 import tarfile
 import urllib.request
-
+import time
 from pathlib import Path
 
 
@@ -22,6 +22,32 @@ SOURCE_ROOT = ROOT / "work" / "sources"
 
 class FetchError(Exception):
     pass
+
+
+DOWNLOAD_ATTEMPTS = 5
+DOWNLOAD_TIMEOUT = 120
+
+
+def download(name: str, url: str, output) -> None:
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            output.seek(0)
+            output.truncate()
+            with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT) as response:
+                shutil.copyfileobj(response, output)
+            return
+        except OSError as error:
+            if attempt == DOWNLOAD_ATTEMPTS:
+                raise FetchError(
+                    f"{name}: download failed after {attempt} attempts: {error}"
+                ) from error
+            delay = 2 ** attempt
+            print(
+                f"[retry] {name}: attempt {attempt} failed ({error}); "
+                f"retrying in {delay}s",
+                flush=True,
+            )
+            time.sleep(delay)
 
 
 def run_git(*args: str, cwd: Path | None = None) -> str:
@@ -224,14 +250,7 @@ def fetch_archive(source: dict, destination: Path) -> None:
 
         print(f"[download] {name}")
 
-        try:
-            with urllib.request.urlopen(source["url"], timeout=60) as response:
-                with archive.open("wb") as output:
-                    shutil.copyfileobj(response, output)
-        except OSError as error:
-            raise FetchError(
-                f"{name}: download failed: {error}"
-            ) from error
+        download(name, source["url"], archive.open("wb"))
 
         print(f"[verify] {name}")
 

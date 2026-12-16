@@ -24,4 +24,5 @@ runs:
       shell: pwsh
       env:
         SOURCE_MANIFEST: ${{ inputs.manifest }}
+        PYTHONUNBUFFERED: "1"
       run: python scripts/fetch.py --manifest "$env:SOURCE_MANIFEST"
