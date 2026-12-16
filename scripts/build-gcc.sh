@@ -37,7 +37,7 @@ mkdir -p "$sysroot/mingw"
 cp -a "$sysroot/include" "$sysroot/lib" "$sysroot/mingw/"
 
 CPPFLAGS="-I$zlib/include -I$zstd/include -I$libiconv/include" \
-LDFLAGS="-L$zlib/lib -L$zstd/lib -L$libiconv/lib" \
+LDFLAGS="-L$zlib/lib -L$zstd/lib -L$libiconv/lib -static" \
 ../../work/sources/gcc/configure \
 	--build="$target" \
 	--host="$target" \
