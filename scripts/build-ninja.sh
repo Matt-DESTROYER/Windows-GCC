@@ -11,6 +11,6 @@ mkdir -p "$install/bin"
 
 cd "$src"
 
-CC=gcc CXX=g++ python configure.py --bootstrap
+CC=gcc CXX=g++ python configure.py --bootstrap --platform=mingw
 
 cp ninja.exe "$install/bin/ninja.exe"
