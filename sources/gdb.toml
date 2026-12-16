@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "binutils"
+repository = "https://sourceware.org/git/binutils-gdb.git"
+ref = "binutils-2_47"
+directory = "binutils-gdb"

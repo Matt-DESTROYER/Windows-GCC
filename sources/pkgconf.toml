@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "pkgconf"
+repository = "https://github.com/pkgconf/pkgconf.git"
+ref = "pkgconf-3.0.11"
+directory = "pkgconf"

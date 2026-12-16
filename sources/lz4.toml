@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "lz4"
+repository = "https://github.com/lz4/lz4.git"
+ref = "v1.11.1"
+directory = "lz4"

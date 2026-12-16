@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "mpfr"
+url = "https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-4.2.2.tar.bz2"
+sha512 = "0176e50808dcc07afbf5bc3e38bf9b7b21918e5f194aa0bfd860d99b00c470630aef149776c4be814a61c44269c3a5b9a4b0b1c0fcd4c9feb1459d8466452da8"
+directory = "mpfr-4.2.2"

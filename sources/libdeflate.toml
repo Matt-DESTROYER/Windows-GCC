@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libdeflate"
+repository = "https://github.com/ebiggers/libdeflate.git"
+ref = "v1.26"
+directory = "libdeflate"

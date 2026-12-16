@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "uthash"
+repository = "https://github.com/troydhanson/uthash.git"
+ref = "v2.4.0"
+directory = "uthash"

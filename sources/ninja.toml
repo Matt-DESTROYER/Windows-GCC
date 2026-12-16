@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "ninja"
+repository = "https://github.com/ninja-build/ninja.git"
+ref = "v1.13.2"
+directory = "ninja"

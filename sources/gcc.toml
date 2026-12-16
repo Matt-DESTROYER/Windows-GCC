@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "gcc"
+repository = "https://gcc.gnu.org/git/gcc.git"
+ref = "releases/gcc-16.2.0"
+directory = "gcc"

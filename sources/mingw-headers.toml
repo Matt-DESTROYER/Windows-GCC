@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "mingw-w64"
+repository = "https://git.code.sf.net/p/mingw-w64/mingw-w64"
+ref = "v14.0.0"
+directory = "mingw-w64"

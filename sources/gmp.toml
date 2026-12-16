@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "gmp"
+url = "https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.3.0.tar.bz2"
+sha512 = "3b684c9bcb9ede2b7e54d0ba4c9764bfa17c20d4f3000017c553b6f1e135b536949580ff37341680c25dc236cfe0ba1db8cfdfe619ce013656189ef0871b89f8"
+directory = "gmp-6.3.0"

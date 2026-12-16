@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "xz"
+repository = "https://github.com/tukaani-project/xz.git"
+ref = "v5.8.5"
+directory = "xz"

@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "zstd"
+repository = "https://github.com/meta/zstd.git"
+ref = "v1.6.0"
+directory = "zstd"

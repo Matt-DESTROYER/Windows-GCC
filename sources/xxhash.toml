@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "xxhash"
+repository = "https://github.com/Cyan4973/xxHash.git"
+ref = "v0.8.4"
+directory = "xxHash"

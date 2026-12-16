@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "zlib"
+repository = "https://github.com/madler/zlib.git"
+ref = "v1.3.2"
+directory = "zlib"
