@@ -151,6 +151,94 @@ jobs:
         repository: ${{ github.repository }}
         path: dist/
 
+    - name: Download bzip2
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-bzip2
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: artifacts/bzip2/
+
+    - name: Download XZ
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-xz
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: artifacts/xz/
+
+    - name: Download LZ4
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-lz4
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: artifacts/lz4/
+
+    - name: Download xxHash
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-xxhash
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: artifacts/xxhash/
+
+    - name: Download libdeflate
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-libdeflate
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: artifacts/libdeflate/
+
+    - name: Download uthash
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-gcc-uthash
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        repository: ${{ github.repository }}
+        path: artifacts/uthash/
+
+    - name: Install additional libraries
+      shell: pwsh
+      run: |
+        $libraries = @(
+          "bzip2",
+          "xz",
+          "lz4",
+          "xxhash",
+          "libdeflate",
+          "uthash"
+        )
+
+        foreach ($library in $libraries) {
+          $source = "./artifacts/$library"
+
+          foreach ($directory in @("bin", "include", "lib")) {
+            $from = "$source/$directory"
+            $to = "./dist/$directory"
+
+            if (Test-Path $from) {
+              New-Item -ItemType Directory -Force $to | Out-Null
+              Copy-Item "$from/*" $to -Recurse -Force
+            }
+          }
+
+          $license = "$source/LICENSE"
+
+          if (Test-Path $license) {
+            $destination = "./dist/share/licenses/$library"
+            New-Item -ItemType Directory -Force $destination | Out-Null
+            Copy-Item $license "$destination/LICENSE"
+          }
+        }
+
     - name: Verify distribution
       shell: pwsh
       run: |
@@ -188,6 +276,40 @@ jobs:
         ./dist/bin/ninja.exe --version
         ./dist/bin/pkgconf.exe --version
         ./dist/bin/pkg-config.exe --version
+
+        $libraryHeaders = @(
+          "./dist/include/bzlib.h",
+          "./dist/include/lzma.h",
+          "./dist/include/lz4.h",
+          "./dist/include/lz4frame.h",
+          "./dist/include/lz4hc.h",
+          "./dist/include/xxhash.h",
+          "./dist/include/libdeflate.h",
+          "./dist/include/uthash.h"
+        )
+
+        foreach ($path in $libraryHeaders) {
+          if (!(Test-Path $path -PathType Leaf)) {
+            throw "Missing library header: $path"
+          }
+        }
+
+        $libraryLicenses = @(
+          "bzip2",
+          "xz",
+          "lz4",
+          "xxhash",
+          "libdeflate",
+          "uthash"
+        )
+
+        foreach ($library in $libraryLicenses) {
+          $path = "./dist/share/licenses/$library/LICENSE"
+
+          if (!(Test-Path $path -PathType Leaf)) {
+            throw "Missing $library license."
+          }
+        }
 
     - name: Package release
       shell: pwsh
