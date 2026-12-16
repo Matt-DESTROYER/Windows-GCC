@@ -1,3 +1,5 @@
+[![Build](https://github.com/Matt-DESTROYER/Windows-GCC/actions/workflows/build.yaml/badge.svg)](https://github.com/Matt-DESTROYER/Windows-GCC/actions/workflows/build.yaml)
+
 # Windows GCC
 
 **A native Windows build of the GNU Compiler Collection and its supporting development tools.**
