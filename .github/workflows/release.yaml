@@ -53,7 +53,7 @@ jobs:
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
-        path: dist/bin/
+        path: dist/
 
     - name: Download zstd
       uses: actions/download-artifact@v6
@@ -62,7 +62,7 @@ jobs:
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
-        path: dist/bin/
+        path: dist/
 
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v6
