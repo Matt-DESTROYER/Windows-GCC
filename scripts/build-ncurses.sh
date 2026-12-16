@@ -12,6 +12,14 @@ rm -rf "$build"
 mkdir -p "$build"
 cd "$build"
 
+patch_file="$root/patches/ncurses/0001-fix-mingw-widechar-handling.patch"
+
+if patch --dry-run --silent --reverse -p1 -d "$src" -i "$patch_file"; then
+    echo "ncurses UCRT compatibility patch already applied."
+else
+    patch --batch --forward -p1 -d "$src" -i "$patch_file"
+fi
+
 "$src/configure" \
 	--build="$target" \
 	--host="$target" \

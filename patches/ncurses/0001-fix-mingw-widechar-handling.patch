@@ -1,0 +1,19 @@
+diff --git a/ncurses/curses.priv.h b/ncurses/curses.priv.h
+--- a/ncurses/curses.priv.h
++++ b/ncurses/curses.priv.h
+@@ -2294,7 +2294,7 @@
+-#if defined(_NC_WINDOWS_NATIVE) && !defined(_NC_MSC) && !USE_NAMED_PIPES
++#if defined(_NC_WINDOWS_NATIVE) && !defined(_NC_MSC) && !USE_NAMED_PIPES && !defined(_UCRT)
+ /*
+  * MinGW has wide-character functions, but they do not work correctly.
+  */
+
+diff --git a/ncurses/widechar/widechars.c b/ncurses/widechar/widechars.c
+--- a/ncurses/widechar/widechars.c
++++ b/ncurses/widechar/widechars.c
+@@ -33,7 +33,7 @@
+-#if defined(_NC_MINGW)
++#if defined(_NC_MINGW) && !defined(_UCRT)
+ /*
+  * MinGW has wide-character functions, but they do not work correctly.
+  */
