@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$PWD"
 
-prefix="$root/dist"
+prefix="/usr/local"
 stage="$root/build/stage/cmake"
 install="$root/build/install/cmake"
 
