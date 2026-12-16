@@ -17,7 +17,6 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MANIFEST = ROOT / "sources" / "sources.toml"
 SOURCE_ROOT = ROOT / "work" / "sources"
 
 
@@ -348,36 +347,18 @@ def main() -> int:
     parser.add_argument(
         "--manifest",
         type=Path,
-        default=DEFAULT_MANIFEST,
+        required=True,
         help="Path to the source manifest.",
-    )
-
-    parser.add_argument(
-        "--only",
-        action="append",
-        metavar="NAME",
-        help="Fetch only this source (can be specified multiple times).",
     )
 
     args = parser.parse_args()
 
+    manifest_path = args.manifest
+    if not manifest_path.is_absolute():
+        manifest_path = ROOT / manifest_path
+
     try:
-        sources = load_manifest(args.manifest)
-
-        if args.only:
-            requested = set(args.only)
-            known = {source["name"] for source in sources}
-            unknown = requested - known
-
-            if unknown:
-                raise FetchError(
-                    f"Unknown source(s): {', '.join(sorted(unknown))}"
-                )
-
-            sources = [
-                source for source in sources
-                if source["name"] in requested
-            ]
+        sources = load_manifest(manifest_path)
 
         for source in sources:
             fetch_source(source)
