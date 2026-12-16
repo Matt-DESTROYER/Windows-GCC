@@ -84,8 +84,12 @@ jobs:
       if: always()
       shell: pwsh
       run: |
-        git -C work/sources/zlib reset --hard HEAD
-        git -C work/sources/zlib clean -fdx
+        if (Test-Path "work/sources/zlib/.git") {
+            git -C work/sources/zlib reset --hard HEAD
+            git -C work/sources/zlib clean -fdx
+        } else {
+            Write-Host "No zlib source checkout to clean."
+        }
 
     - name: Save zlib cache
       if: steps.zlib-cache.outputs.cache-hit != 'true'
