@@ -1,6 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
+# DEBUG
+echo "Python: $(command -v python3)"
+python3 --version
+echo "pkgconf: $(command -v pkgconf)"
+echo "PKG_CONFIG_PATH: ${PKG_CONFIG_PATH:-<unset>}"
+
 root="$PWD"
 
 prefix="$root/dist"

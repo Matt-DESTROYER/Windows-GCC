@@ -1267,7 +1267,7 @@ jobs:
         retention-days: 1
 
   # ---------------------------------------------------------------------------
-  # pkgconf
+  # pkg-config
   # ---------------------------------------------------------------------------
 
   pkgconf:
@@ -1302,11 +1302,17 @@ jobs:
           meson
           ninja
           mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-python
 
     - name: Build pkgconf
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
       run: bash scripts/build-pkgconf.sh
+      env:
+        PKG_CONFIG_PATH: ""
+        Python_ROOT_DIR: ""
+        Python2_ROOT_DIR: ""
+        Python3_ROOT_DIR: ""
 
     - name: Verify pkgconf
       shell: pwsh
