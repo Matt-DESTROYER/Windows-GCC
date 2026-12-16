@@ -57,7 +57,7 @@ LDFLAGS="-L$zlib/lib -L$zstd/lib -L$libiconv/lib" \
 	--with-libiconv-prefix="$libiconv" \
 	--with-pkgversion="Windows-GCC" \
 	--with-bugurl="https://github.com/Matt-DESTROYER/Windows-GCC/issues" \
-	--enable-languages=c,c++ \
+	--enable-languages=c,c++,fortran \
 	--disable-multilib \
 	--enable-threads=win32 \
 	--disable-nls \
