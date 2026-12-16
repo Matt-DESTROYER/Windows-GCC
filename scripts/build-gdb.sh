@@ -20,10 +20,10 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
+CFLAGS="-DNCURSES_STATIC" \
+CXXFLAGS="-DNCURSES_STATIC" \
 CPPFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
-CFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
-CXXFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
-LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -static" \
+LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -static -Wl,--allow-multiple-definition" \
 LIBS="-lncursesw -lzstd -lz" \
 PKG_CONFIG_PATH="$zstd/lib/pkgconfig" \
 MAKEINFO=true \
