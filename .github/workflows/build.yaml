@@ -1556,3 +1556,478 @@ jobs:
         path: build/install/pkgconf/
         if-no-files-found: error
         retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # bzip2
+  # ---------------------------------------------------------------------------
+
+  bzip2:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore bzip2 cache
+      id: bzip2-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/bzip2
+        key: windows-bzip2-${{ hashFiles('sources/sources.toml', 'scripts/build-bzip2.sh') }}
+
+    - name: Fetch bzip2 source
+      if: steps.bzip2-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: bzip2
+
+    - name: Setup MSYS2
+      if: steps.bzip2-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build bzip2
+      if: steps.bzip2-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-bzip2.sh
+
+    - name: Verify bzip2
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/bzip2"
+
+        $requiredFiles = @(
+            "$prefix/include/bzlib.h"
+        )
+
+        foreach ($file in $requiredFiles) {
+            if (!(Test-Path $file -PathType Leaf)) {
+                throw "Required bzip2 file is missing: $file"
+            }
+        }
+
+        $dlls = @(Get-ChildItem $prefix -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $prefix -Recurse -Filter "*.dll.a")
+        $static = @(Get-ChildItem $prefix -Recurse -Filter "*.a" |
+            Where-Object { $_.Name -notlike "*.dll.a" })
+
+        if ($dlls.Count -eq 0) { throw "No bzip2 DLL installed." }
+        if ($imports.Count -eq 0) { throw "No bzip2 import library installed." }
+        if ($static.Count -eq 0) { throw "No bzip2 static library installed." }
+
+        Write-Host "bzip2 installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save bzip2 cache
+      if: steps.bzip2-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/bzip2
+        key: windows-bzip2-${{ hashFiles('sources/sources.toml', 'scripts/build-bzip2.sh') }}
+
+    - name: Upload bzip2
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-bzip2
+        path: build/dependencies/install/bzip2/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # XZ
+  # ---------------------------------------------------------------------------
+
+  xz:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore XZ cache
+      id: xz-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/xz
+        key: windows-xz-${{ hashFiles('sources/sources.toml', 'scripts/build-xz.sh') }}
+
+    - name: Fetch XZ source
+      if: steps.xz-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: xz
+
+    - name: Setup MSYS2
+      if: steps.xz-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build XZ
+      if: steps.xz-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-xz.sh
+
+    - name: Verify XZ
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/xz"
+
+        $requiredFiles = @(
+            "$prefix/include/lzma.h"
+        )
+
+        foreach ($file in $requiredFiles) {
+            if (!(Test-Path $file -PathType Leaf)) {
+                throw "Required XZ file is missing: $file"
+            }
+        }
+
+        $dlls = @(Get-ChildItem $prefix -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $prefix -Recurse -Filter "*.dll.a")
+        $static = @(Get-ChildItem $prefix -Recurse -Filter "*.a" |
+            Where-Object { $_.Name -notlike "*.dll.a" })
+
+        if ($dlls.Count -eq 0) { throw "No XZ DLL installed." }
+        if ($imports.Count -eq 0) { throw "No XZ import library installed." }
+        if ($static.Count -eq 0) { throw "No XZ static library installed." }
+
+        Write-Host "XZ installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save XZ cache
+      if: steps.xz-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/xz
+        key: windows-xz-${{ hashFiles('sources/sources.toml', 'scripts/build-xz.sh') }}
+
+    - name: Upload XZ
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-xz
+        path: build/dependencies/install/xz/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # LZ4
+  # ---------------------------------------------------------------------------
+
+  lz4:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore LZ4 cache
+      id: lz4-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/lz4
+        key: windows-lz4-${{ hashFiles('sources/sources.toml', 'scripts/build-lz4.sh') }}
+
+    - name: Fetch LZ4 source
+      if: steps.lz4-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: lz4
+
+    - name: Setup MSYS2
+      if: steps.lz4-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build LZ4
+      if: steps.lz4-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-lz4.sh
+
+    - name: Verify LZ4
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/lz4"
+
+        $requiredFiles = @(
+            "$prefix/include/lz4.h",
+            "$prefix/include/lz4frame.h",
+            "$prefix/include/lz4hc.h"
+        )
+
+        foreach ($file in $requiredFiles) {
+            if (!(Test-Path $file -PathType Leaf)) {
+                throw "Required LZ4 file is missing: $file"
+            }
+        }
+
+        $dlls = @(Get-ChildItem $prefix -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $prefix -Recurse -Filter "*.dll.a")
+        $static = @(Get-ChildItem $prefix -Recurse -Filter "*.a" |
+            Where-Object { $_.Name -notlike "*.dll.a" })
+
+        if ($dlls.Count -eq 0) { throw "No LZ4 DLL installed." }
+        if ($imports.Count -eq 0) { throw "No LZ4 import library installed." }
+        if ($static.Count -eq 0) { throw "No LZ4 static library installed." }
+
+        Write-Host "LZ4 installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save LZ4 cache
+      if: steps.lz4-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/lz4
+        key: windows-lz4-${{ hashFiles('sources/sources.toml', 'scripts/build-lz4.sh') }}
+
+    - name: Upload LZ4
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-lz4
+        path: build/dependencies/install/lz4/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # xxHash
+  # ---------------------------------------------------------------------------
+
+  xxhash:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore xxHash cache
+      id: xxhash-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/xxhash
+        key: windows-xxhash-${{ hashFiles('sources/sources.toml', 'scripts/build-xxhash.sh') }}
+
+    - name: Fetch xxHash source
+      if: steps.xxhash-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: xxhash
+
+    - name: Setup MSYS2
+      if: steps.xxhash-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build xxHash
+      if: steps.xxhash-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-xxhash.sh
+
+    - name: Verify xxHash
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/xxhash"
+
+        if (!(Test-Path "$prefix/include/xxhash.h")) {
+            throw "Missing xxhash.h"
+        }
+
+        $dlls = @(Get-ChildItem $prefix -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $prefix -Recurse -Filter "*.dll.a")
+        $static = @(Get-ChildItem $prefix -Recurse -Filter "*.a" |
+            Where-Object { $_.Name -notlike "*.dll.a" })
+
+        if ($dlls.Count -eq 0) { throw "No xxHash DLL installed." }
+        if ($imports.Count -eq 0) { throw "No xxHash import library installed." }
+        if ($static.Count -eq 0) { throw "No xxHash static library installed." }
+
+        Write-Host "xxHash installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save xxHash cache
+      if: steps.xxhash-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/xxhash
+        key: windows-xxhash-${{ hashFiles('sources/sources.toml', 'scripts/build-xxhash.sh') }}
+
+    - name: Upload xxHash
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-xxhash
+        path: build/dependencies/install/xxhash/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libdeflate
+  # ---------------------------------------------------------------------------
+
+  libdeflate:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libdeflate cache
+      id: libdeflate-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libdeflate
+        key: windows-libdeflate-${{ hashFiles('sources/sources.toml', 'scripts/build-libdeflate.sh') }}
+
+    - name: Fetch libdeflate source
+      if: steps.libdeflate-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: libdeflate
+
+    - name: Setup MSYS2
+      if: steps.libdeflate-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libdeflate
+      if: steps.libdeflate-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libdeflate.sh
+
+    - name: Verify libdeflate
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libdeflate"
+
+        if (!(Test-Path "$prefix/include/libdeflate.h")) {
+            throw "Missing libdeflate.h"
+        }
+
+        $dlls = @(Get-ChildItem $prefix -Recurse -Filter "*.dll")
+        $imports = @(Get-ChildItem $prefix -Recurse -Filter "*.dll.a")
+        $static = @(Get-ChildItem $prefix -Recurse -Filter "*.a" |
+            Where-Object { $_.Name -notlike "*.dll.a" })
+
+        if ($dlls.Count -eq 0) { throw "No libdeflate DLL installed." }
+        if ($imports.Count -eq 0) { throw "No libdeflate import library installed." }
+        if ($static.Count -eq 0) { throw "No libdeflate static library installed." }
+
+        Write-Host "libdeflate installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libdeflate cache
+      if: steps.libdeflate-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libdeflate
+        key: windows-libdeflate-${{ hashFiles('sources/sources.toml', 'scripts/build-libdeflate.sh') }}
+
+    - name: Upload libdeflate
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-libdeflate
+        path: build/dependencies/install/libdeflate/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # uthash
+  # ---------------------------------------------------------------------------
+
+  uthash:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore uthash cache
+      id: uthash-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/uthash
+        key: windows-uthash-${{ hashFiles('sources/sources.toml', 'scripts/build-uthash.sh') }}
+
+    - name: Fetch uthash source
+      if: steps.uthash-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        source: uthash
+
+    - name: Setup MSYS2
+      if: steps.uthash-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build uthash
+      if: steps.uthash-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-uthash.sh
+
+    - name: Verify uthash
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/uthash"
+
+        $headers = @(
+            "uthash.h",
+            "utarray.h",
+            "utlist.h",
+            "utstring.h",
+            "utringbuffer.h",
+            "utstack.h",
+            "utvector.h"
+        )
+
+        foreach ($header in $headers) {
+            if (!(Test-Path "$prefix/include/$header" -PathType Leaf)) {
+                throw "Missing uthash header: $header"
+            }
+        }
+
+        Write-Host "uthash headers installed successfully."
+        Get-ChildItem "$prefix/include" | Select-Object Name
+
+    - name: Save uthash cache
+      if: steps.uthash-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/uthash
+        key: windows-uthash-${{ hashFiles('sources/sources.toml', 'scripts/build-uthash.sh') }}
+
+    - name: Upload uthash
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-gcc-uthash
+        path: build/dependencies/install/uthash/
+        if-no-files-found: error
+        retention-days: 1
