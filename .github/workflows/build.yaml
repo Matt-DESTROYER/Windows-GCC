@@ -27,7 +27,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/zlib
-        key: windows-zlib-${{ hashFiles('sources/sources.toml', 'scripts/build-zlib.sh') }}
+        key: windows-zlib-${{ hashFiles('sources/zlib.toml', 'scripts/build-zlib.sh') }}
 
     - name: Fetch zlib source
       if: steps.zlib-cache.outputs.cache-hit != 'true'
@@ -96,7 +96,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/zlib
-        key: windows-zlib-${{ hashFiles('sources/sources.toml', 'scripts/build-zlib.sh') }}
+        key: windows-zlib-${{ hashFiles('sources/zlib.toml', 'scripts/build-zlib.sh') }}
 
     - name: Upload zlib
       uses: actions/upload-artifact@v6
@@ -121,7 +121,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/zstd
-        key: windows-zstd-${{ hashFiles('sources/sources.toml', 'scripts/build-zstd.sh') }}
+        key: windows-zstd-${{ hashFiles('sources/zstd.toml', 'scripts/build-zstd.sh') }}
 
     - name: Fetch zstd source
       if: steps.zstd-cache.outputs.cache-hit != 'true'
@@ -169,7 +169,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/zstd
-        key: windows-zstd-${{ hashFiles('sources/sources.toml', 'scripts/build-zstd.sh') }}
+        key: windows-zstd-${{ hashFiles('sources/zstd.toml', 'scripts/build-zstd.sh') }}
 
     - name: Upload zstd
       uses: actions/upload-artifact@v6
@@ -197,7 +197,7 @@ jobs:
         path: |
           build/binutils
           build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        key: windows-binutils-${{ hashFiles('sources/binutils.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Fetch Binutils source
       if: steps.binutils-cache.outputs.cache-hit != 'true'
@@ -287,7 +287,7 @@ jobs:
         path: |
           build/binutils
           build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        key: windows-binutils-${{ hashFiles('sources/binutils.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
 
     - name: Upload binutils
       uses: actions/upload-artifact@v6
@@ -312,7 +312,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/ncurses
-        key: windows-ncurses-${{ hashFiles('sources/sources.toml', 'scripts/build-ncurses.sh') }}
+        key: windows-ncurses-${{ hashFiles('sources/ncurses.toml', 'scripts/build-ncurses.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch') }}
 
     - name: Fetch ncurses source
       if: steps.ncurses-cache.outputs.cache-hit != 'true'
@@ -361,7 +361,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/ncurses
-        key: windows-ncurses-${{ hashFiles('sources/sources.toml', 'scripts/build-ncurses.sh') }}
+        key: windows-ncurses-${{ hashFiles('sources/ncurses.toml', 'scripts/build-ncurses.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch') }}
 
     - name: Upload ncurses
       uses: actions/upload-artifact@v6
@@ -387,7 +387,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
 
     - name: Fetch Binutils-GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -464,7 +464,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/sources.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6
@@ -491,7 +491,7 @@ jobs:
         path: |
           build/make
           build/install/make
-        key: windows-make-${{ hashFiles('sources/sources.toml', 'scripts/build-make.sh') }}
+        key: windows-make-${{ hashFiles('sources/make.toml', 'scripts/build-make.sh', 'patches/make/0001-fix-c23-getenv-declarations.patch') }}
 
     - name: Fetch Make source
       if: steps.make-cache.outputs.cache-hit != 'true'
@@ -531,7 +531,7 @@ jobs:
         path: |
           build/make
           build/install/make
-        key: windows-make-${{ hashFiles('sources/sources.toml', 'scripts/build-make.sh') }}
+        key: windows-make-${{ hashFiles('sources/make.toml', 'scripts/build-make.sh', 'patches/make/0001-fix-c23-getenv-declarations.patch') }}
 
     - name: Upload Make
       uses: actions/upload-artifact@v6
@@ -558,7 +558,7 @@ jobs:
         path: |
           build/mingw-w64-headers
           build/install/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/mingw-headers.toml', 'scripts/build-mingw-w64-headers.sh') }}
 
     - name: Fetch MinGW-w64 source
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
@@ -603,7 +603,7 @@ jobs:
         path: |
           build/mingw-w64-headers
           build/install/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/sources.toml', 'scripts/build-mingw-w64-headers.sh') }}
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/mingw-headers.toml', 'scripts/build-mingw-w64-headers.sh') }}
 
     - name: Upload MinGW-w64 headers
       uses: actions/upload-artifact@v6
@@ -628,7 +628,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+        key: windows-gmp-${{ hashFiles('sources/gmp.toml', 'scripts/build-gmp.sh') }}
 
     - name: Fetch GMP source
       if: steps.gmp-cache.outputs.cache-hit != 'true'
@@ -665,7 +665,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh') }}
+        key: windows-gmp-${{ hashFiles('sources/gmp.toml', 'scripts/build-gmp.sh') }}
 
     - name: Upload GMP
       uses: actions/upload-artifact@v6
@@ -691,7 +691,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        key: windows-mpfr-${{ hashFiles('sources/mpfr.toml', 'sources/gmp.toml', 'scripts/build-mpfr.sh', 'scripts/build-gmp.sh') }}
 
     - name: Fetch MPFR source
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
@@ -735,7 +735,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        key: windows-mpfr-${{ hashFiles('sources/mpfr.toml', 'sources/gmp.toml', 'scripts/build-mpfr.sh', 'scripts/build-gmp.sh') }}
 
     - name: Upload MPFR
       uses: actions/upload-artifact@v6
@@ -761,7 +761,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+        key: windows-isl-${{ hashFiles('sources/isl.toml', 'sources/gmp.toml', 'scripts/build-isl.sh', 'scripts/build-gmp.sh') }}
 
     - name: Fetch ISL source
       if: steps.isl-cache.outputs.cache-hit != 'true'
@@ -805,7 +805,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-isl.sh') }}
+        key: windows-isl-${{ hashFiles('sources/isl.toml', 'sources/gmp.toml', 'scripts/build-isl.sh', 'scripts/build-gmp.sh') }}
 
     - name: Upload ISL
       uses: actions/upload-artifact@v6
@@ -831,7 +831,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+        key: windows-mpc-${{ hashFiles('sources/mpc.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'scripts/build-mpc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
 
     - name: Fetch MPC source
       if: steps.mpc-cache.outputs.cache-hit != 'true'
@@ -882,7 +882,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/sources.toml', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh') }}
+        key: windows-mpc-${{ hashFiles('sources/mpc.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'scripts/build-mpc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
 
     - name: Upload MPC
       uses: actions/upload-artifact@v6
@@ -910,7 +910,7 @@ jobs:
         path: |
           build/mingw-w64-crt
           build/install/mingw-w64-crt
-        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/mingw-crt.toml', 'sources/mingw-headers.toml', 'sources/binutils.toml', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-binutils.sh') }}
 
     - name: Fetch MinGW-w64 source
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
@@ -973,7 +973,7 @@ jobs:
         path: |
           build/mingw-w64-crt
           build/install/mingw-w64-crt
-        key: windows-mingw-w64-crt-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh') }}
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/mingw-crt.toml', 'sources/mingw-headers.toml', 'sources/binutils.toml', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-binutils.sh') }}
 
     - name: Upload MinGW-w64 CRT
       uses: actions/upload-artifact@v6
@@ -999,7 +999,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libiconv
-        key: windows-libiconv-${{ hashFiles('sources/sources.toml', 'scripts/build-libiconv.sh') }}
+        key: windows-libiconv-${{ hashFiles('sources/libiconv.toml', 'scripts/build-libiconv.sh') }}
 
     - name: Fetch libiconv source
       if: steps.libiconv-cache.outputs.cache-hit != 'true'
@@ -1057,7 +1057,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libiconv
-        key: windows-libiconv-${{ hashFiles('sources/sources.toml', 'scripts/build-libiconv.sh') }}
+        key: windows-libiconv-${{ hashFiles('sources/libiconv.toml', 'scripts/build-libiconv.sh') }}
 
     - name: Upload libiconv
       uses: actions/upload-artifact@v6
@@ -1084,7 +1084,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
 
     - name: Fetch GCC source
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1205,7 +1205,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/sources.toml', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-gcc.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
+        key: windows-gcc-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6
@@ -1232,7 +1232,7 @@ jobs:
         path: |
           build/openssl
           build/dependencies/install/openssl
-        key: windows-openssl-${{ hashFiles('sources/sources.toml', 'scripts/build-openssl.sh') }}
+        key: windows-openssl-${{ hashFiles('sources/openssl.toml', 'scripts/build-openssl.sh') }}
 
     - name: Fetch OpenSSL source
       if: steps.openssl-cache.outputs.cache-hit != 'true'
@@ -1315,7 +1315,7 @@ jobs:
         path: |
           build/openssl
           build/dependencies/install/openssl
-        key: windows-openssl-${{ hashFiles('sources/sources.toml', 'scripts/build-openssl.sh') }}
+        key: windows-openssl-${{ hashFiles('sources/openssl.toml', 'scripts/build-openssl.sh') }}
 
     - name: Upload OpenSSL
       uses: actions/upload-artifact@v6
@@ -1343,7 +1343,7 @@ jobs:
         path: |
           build/cmake
           build/install/cmake
-        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
+        key: windows-cmake-${{ hashFiles('sources/cmake.toml', 'sources/openssl.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
 
     - name: Fetch CMake source
       if: steps.cmake-cache.outputs.cache-hit != 'true'
@@ -1398,7 +1398,7 @@ jobs:
         path: |
           build/cmake
           build/install/cmake
-        key: windows-cmake-${{ hashFiles('sources/sources.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
+        key: windows-cmake-${{ hashFiles('sources/cmake.toml', 'sources/openssl.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
 
     - name: Upload CMake
       uses: actions/upload-artifact@v6
@@ -1423,7 +1423,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/ninja
-        key: windows-ninja-${{ hashFiles('sources/sources.toml', 'scripts/build-ninja.sh') }}
+        key: windows-ninja-${{ hashFiles('sources/ninja.toml', 'scripts/build-ninja.sh') }}
 
     - name: Fetch Ninja source
       if: steps.ninja-cache.outputs.cache-hit != 'true'
@@ -1466,7 +1466,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/ninja
-        key: windows-ninja-${{ hashFiles('sources/sources.toml', 'scripts/build-ninja.sh') }}
+        key: windows-ninja-${{ hashFiles('sources/ninja.toml', 'scripts/build-ninja.sh') }}
 
     - name: Upload Ninja
       uses: actions/upload-artifact@v6
@@ -1493,7 +1493,7 @@ jobs:
         path: |
           build/pkgconf
           build/install/pkgconf
-        key: windows-pkgconf-${{ hashFiles('sources/sources.toml', 'scripts/build-pkgconf.sh') }}
+        key: windows-pkgconf-${{ hashFiles('sources/pkgconf.toml', 'scripts/build-pkgconf.sh') }}
 
     - name: Fetch pkgconf source
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
@@ -1547,7 +1547,7 @@ jobs:
         path: |
           build/pkgconf
           build/install/pkgconf
-        key: windows-pkgconf-${{ hashFiles('sources/sources.toml', 'scripts/build-pkgconf.sh') }}
+        key: windows-pkgconf-${{ hashFiles('sources/pkgconf.toml', 'scripts/build-pkgconf.sh') }}
 
     - name: Upload pkgconf
       uses: actions/upload-artifact@v6
@@ -1572,7 +1572,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/bzip2
-        key: windows-bzip2-${{ hashFiles('sources/sources.toml', 'scripts/build-bzip2.sh') }}
+        key: windows-bzip2-${{ hashFiles('sources/bzip2.toml', 'scripts/build-bzip2.sh') }}
 
     - name: Fetch bzip2 source
       if: steps.bzip2-cache.outputs.cache-hit != 'true'
@@ -1627,7 +1627,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/bzip2
-        key: windows-bzip2-${{ hashFiles('sources/sources.toml', 'scripts/build-bzip2.sh') }}
+        key: windows-bzip2-${{ hashFiles('sources/bzip2.toml', 'scripts/build-bzip2.sh') }}
 
     - name: Upload bzip2
       uses: actions/upload-artifact@v6
@@ -1652,7 +1652,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/xz
-        key: windows-xz-${{ hashFiles('sources/sources.toml', 'scripts/build-xz.sh') }}
+        key: windows-xz-${{ hashFiles('sources/xz.toml', 'scripts/build-xz.sh') }}
 
     - name: Fetch XZ source
       if: steps.xz-cache.outputs.cache-hit != 'true'
@@ -1709,7 +1709,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/xz
-        key: windows-xz-${{ hashFiles('sources/sources.toml', 'scripts/build-xz.sh') }}
+        key: windows-xz-${{ hashFiles('sources/xz.toml', 'scripts/build-xz.sh') }}
 
     - name: Upload XZ
       uses: actions/upload-artifact@v6
@@ -1734,7 +1734,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/lz4
-        key: windows-lz4-${{ hashFiles('sources/sources.toml', 'scripts/build-lz4.sh') }}
+        key: windows-lz4-${{ hashFiles('sources/lz4.toml', 'scripts/build-lz4.sh') }}
 
     - name: Fetch LZ4 source
       if: steps.lz4-cache.outputs.cache-hit != 'true'
@@ -1793,7 +1793,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/lz4
-        key: windows-lz4-${{ hashFiles('sources/sources.toml', 'scripts/build-lz4.sh') }}
+        key: windows-lz4-${{ hashFiles('sources/lz4.toml', 'scripts/build-lz4.sh') }}
 
     - name: Upload LZ4
       uses: actions/upload-artifact@v6
@@ -1818,7 +1818,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/xxhash
-        key: windows-xxhash-${{ hashFiles('sources/sources.toml', 'scripts/build-xxhash.sh') }}
+        key: windows-xxhash-${{ hashFiles('sources/xxhash.toml', 'scripts/build-xxhash.sh') }}
 
     - name: Fetch xxHash source
       if: steps.xxhash-cache.outputs.cache-hit != 'true'
@@ -1869,7 +1869,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/xxhash
-        key: windows-xxhash-${{ hashFiles('sources/sources.toml', 'scripts/build-xxhash.sh') }}
+        key: windows-xxhash-${{ hashFiles('sources/xxhash.toml', 'scripts/build-xxhash.sh') }}
 
     - name: Upload xxHash
       uses: actions/upload-artifact@v6
@@ -1894,7 +1894,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libdeflate
-        key: windows-libdeflate-${{ hashFiles('sources/sources.toml', 'scripts/build-libdeflate.sh') }}
+        key: windows-libdeflate-${{ hashFiles('sources/libdeflate.toml', 'scripts/build-libdeflate.sh') }}
 
     - name: Fetch libdeflate source
       if: steps.libdeflate-cache.outputs.cache-hit != 'true'
@@ -1945,7 +1945,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libdeflate
-        key: windows-libdeflate-${{ hashFiles('sources/sources.toml', 'scripts/build-libdeflate.sh') }}
+        key: windows-libdeflate-${{ hashFiles('sources/libdeflate.toml', 'scripts/build-libdeflate.sh') }}
 
     - name: Upload libdeflate
       uses: actions/upload-artifact@v6
@@ -1970,7 +1970,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/uthash
-        key: windows-uthash-${{ hashFiles('sources/sources.toml', 'scripts/build-uthash.sh') }}
+        key: windows-uthash-${{ hashFiles('sources/uthash.toml', 'scripts/build-uthash.sh') }}
 
     - name: Fetch uthash source
       if: steps.uthash-cache.outputs.cache-hit != 'true'
@@ -2021,7 +2021,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/uthash
-        key: windows-uthash-${{ hashFiles('sources/sources.toml', 'scripts/build-uthash.sh') }}
+        key: windows-uthash-${{ hashFiles('sources/uthash.toml', 'scripts/build-uthash.sh') }}
 
     - name: Upload uthash
       uses: actions/upload-artifact@v6
