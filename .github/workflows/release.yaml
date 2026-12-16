@@ -16,7 +16,7 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       startsWith(github.event.workflow_run.head_branch, 'v')
 
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - name: Download build

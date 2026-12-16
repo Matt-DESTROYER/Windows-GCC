@@ -17,7 +17,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   zlib:
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -111,7 +111,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   zstd:
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -185,7 +185,7 @@ jobs:
 
   binutils:
     needs: [zlib, zstd]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -301,7 +301,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   ncurses:
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -376,7 +376,7 @@ jobs:
 
   gdb:
     needs: [gmp, mpfr, zlib, zstd, ncurses]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -478,7 +478,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   make:
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -545,7 +545,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   mingw-headers:
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -617,7 +617,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gmp:
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -680,7 +680,7 @@ jobs:
 
   mpfr:
     needs: [gmp]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -750,7 +750,7 @@ jobs:
 
   isl:
     needs: [gmp]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -820,7 +820,7 @@ jobs:
 
   mpc:
     needs: [gmp, mpfr]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -897,7 +897,7 @@ jobs:
 
   mingw-crt:
     needs: [binutils, mingw-headers]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -988,7 +988,7 @@ jobs:
 
   gcc:
     needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, zlib, zstd]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
@@ -1128,7 +1128,7 @@ jobs:
 
   package:
     needs: [binutils, mingw-headers, mingw-crt, gmp, mpfr, mpc, isl, gcc, make, gdb, zlib, zstd]
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
     - uses: actions/checkout@v7
