@@ -21,6 +21,7 @@ cd "$build"
 
 rm -rf "$stage" "$install"
 
+# use our built ninja
 export PATH="$root/build/install/ninja/bin:$PATH"
 
 jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
