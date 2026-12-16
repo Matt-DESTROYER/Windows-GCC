@@ -14,6 +14,7 @@ build="$root/build/gdb"
 zlib="$root/build/dependencies/install/zlib"
 zstd="$root/build/dependencies/install/zstd"
 ncurses="$root/build/dependencies/install/ncurses"
+xxhash="$root/build/dependencies/install/xxhash"
 
 mkdir -p "$build"
 cd "$build"
@@ -22,8 +23,8 @@ rm -rf "$stage" "$install"
 
 CFLAGS="-DNCURSES_STATIC" \
 CXXFLAGS="-DNCURSES_STATIC" \
-CPPFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
-LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -static -Wl,--allow-multiple-definition" \
+CPPFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include -I$xxhash/include" \
+LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -L$xxhash/lib -static -Wl,--allow-multiple-definition" \
 LIBS="-lncursesw -lzstd -lz" \
 PKG_CONFIG_PATH="$zstd/lib/pkgconfig" \
 MAKEINFO=true \
@@ -47,7 +48,9 @@ MAKEINFO=true \
 	--with-zstd=yes \
 	--with-gmp="$root/build/dependencies/install/gmp" \
 	--with-mpfr="$root/build/dependencies/install/mpfr" \
-	--with-xxhash=no \
+	--with-xxhash=yes \
+	--with-libxxhash-prefix="$xxhash" \
+	--with-libxxhash-type=static \
 	--without-python \
 	--without-guile \
 	--without-babeltrace \

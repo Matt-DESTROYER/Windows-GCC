@@ -376,7 +376,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gdb:
-    needs: [gmp, mpfr, zlib, zstd, ncurses]
+    needs: [gmp, mpfr, zlib, zstd, ncurses, xxhash]
     runs-on: windows-latest
 
     steps:
@@ -387,7 +387,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh', 'scripts/build-xxhash.sh') }}
 
     - name: Fetch Binutils-GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -464,7 +464,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh', 'scripts/build-xxhash.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6
