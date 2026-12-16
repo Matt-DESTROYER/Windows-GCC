@@ -9,7 +9,7 @@ echo "PKG_CONFIG_PATH: ${PKG_CONFIG_PATH:-<unset>}"
 
 root="$PWD"
 
-prefix="$root/dist"
+prefix="/usr/local"
 stage="$root/build/stage/pkgconf"
 install="$root/build/install/pkgconf"
 
@@ -38,5 +38,4 @@ DESTDIR="$stage" ninja -C "$build" install
 mkdir -p "$install"
 cp -a "$stage$prefix/." "$install/"
 
-# Provide the conventional pkg-config executable name.
 cp "$install/bin/pkgconf.exe" "$install/bin/pkg-config.exe"
