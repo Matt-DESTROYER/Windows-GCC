@@ -21,6 +21,8 @@ cd "$build"
 rm -rf "$stage" "$install"
 
 CPPFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
+CFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
+CXXFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include" \
 LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -static" \
 LIBS="-lncursesw -lzstd -lz" \
 PKG_CONFIG_PATH="$zstd/lib/pkgconfig" \
