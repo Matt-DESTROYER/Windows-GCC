@@ -4,14 +4,10 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 src="$root/work/sources/bzip2"
-build="$root/build/bzip2"
+build="$root/build/dependencies/bzip2"
 prefix="$root/build/dependencies/install/bzip2"
 
-jobs="$(( $(nproc) / 2 ))"
-(( jobs > 0 )) || jobs=1
-
 mkdir -p "$build" "$prefix/include" "$prefix/lib" "$prefix/bin"
-
 cd "$build"
 
 sources=(
@@ -27,15 +23,15 @@ sources=(
 objects=()
 
 for file in "${sources[@]}"; do
-	object="$build/$file.o"
-
 	gcc -O2 -DNDEBUG -D_FILE_OFFSET_BITS=64 \
 		-I"$src" \
 		-c "$src/$file.c" \
-		-o "$object"
+		-o "$build/$file.o" &
 
-	objects+=("$object")
+	objects+=("$build/$file.o")
 done
+
+wait
 
 # static library
 ar rcs "$prefix/lib/libbz2.a" "${objects[@]}"
