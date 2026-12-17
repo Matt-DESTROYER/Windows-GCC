@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
-src="$root/work/sources/libpng"
+src="$root/work/sources/libpng-1.6.59"
 build="$root/build/libpng"
 prefix="$root/build/dependencies/install/libpng-1.6.59"
 
