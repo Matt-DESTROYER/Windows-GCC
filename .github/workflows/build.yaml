@@ -101,7 +101,7 @@ jobs:
     - name: Upload zlib
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-zlib
+        name: windows-devkit-zlib
         path: build/dependencies/install/zlib/
         if-no-files-found: error
         retention-days: 1
@@ -174,7 +174,7 @@ jobs:
     - name: Upload zstd
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-zstd
+        name: windows-devkit-zstd
         path: build/dependencies/install/zstd/
         if-no-files-found: error
         retention-days: 1
@@ -209,14 +209,14 @@ jobs:
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zlib
+        name: windows-devkit-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zstd
+        name: windows-devkit-zstd
         path: build/dependencies/install/zstd/
 
     - name: Setup MSYS2
@@ -292,7 +292,7 @@ jobs:
     - name: Upload binutils
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-binutils
+        name: windows-devkit-binutils
         path: build/install/binutils/
         if-no-files-found: error
         retention-days: 1
@@ -366,7 +366,7 @@ jobs:
     - name: Upload ncurses
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-ncurses
+        name: windows-devkit-ncurses
         path: build/dependencies/install/ncurses/
         if-no-files-found: error
         retention-days: 1
@@ -399,35 +399,35 @@ jobs:
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-gmp
+        name: windows-devkit-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mpfr
+        name: windows-devkit-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Download zlib
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zlib
+        name: windows-devkit-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zstd
+        name: windows-devkit-zstd
         path: build/dependencies/install/zstd/
 
     - name: Download ncurses
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-ncurses
+        name: windows-devkit-ncurses
         path: build/dependencies/install/ncurses/
 
     - name: Setup MSYS2
@@ -469,7 +469,7 @@ jobs:
     - name: Upload GDB
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-gdb
+        name: windows-devkit-gdb
         path: build/install/gdb/
         if-no-files-found: error
         retention-days: 1
@@ -536,7 +536,7 @@ jobs:
     - name: Upload Make
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-make
+        name: windows-devkit-make
         path: build/install/make/
         if-no-files-found: error
         retention-days: 1
@@ -608,7 +608,7 @@ jobs:
     - name: Upload MinGW-w64 headers
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-mingw-headers
+        name: windows-devkit-mingw-headers
         path: build/install/mingw-w64-headers/
         if-no-files-found: error
         retention-days: 1
@@ -670,7 +670,7 @@ jobs:
     - name: Upload GMP
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-gmp
+        name: windows-devkit-gmp
         path: build/dependencies/install/gmp/
         if-no-files-found: error
         retention-days: 1
@@ -703,7 +703,7 @@ jobs:
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-gmp
+        name: windows-devkit-gmp
         path: build/dependencies/install/gmp/
 
     - name: Setup MSYS2
@@ -740,7 +740,7 @@ jobs:
     - name: Upload MPFR
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-mpfr
+        name: windows-devkit-mpfr
         path: build/dependencies/install/mpfr/
         if-no-files-found: error
         retention-days: 1
@@ -773,7 +773,7 @@ jobs:
       if: steps.isl-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-gmp
+        name: windows-devkit-gmp
         path: build/dependencies/install/gmp/
 
     - name: Setup MSYS2
@@ -810,7 +810,7 @@ jobs:
     - name: Upload ISL
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-isl
+        name: windows-devkit-isl
         path: build/dependencies/install/isl/
         if-no-files-found: error
         retention-days: 1
@@ -843,14 +843,14 @@ jobs:
       if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-gmp
+        name: windows-devkit-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
       if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mpfr
+        name: windows-devkit-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Setup MSYS2
@@ -887,7 +887,7 @@ jobs:
     - name: Upload MPC
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-mpc
+        name: windows-devkit-mpc
         path: build/dependencies/install/mpc/
         if-no-files-found: error
         retention-days: 1
@@ -922,14 +922,14 @@ jobs:
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-binutils
+        name: windows-devkit-binutils
         path: build/install/binutils/
 
     - name: Download MinGW-w64 headers
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mingw-headers
+        name: windows-devkit-mingw-headers
         path: dist/x86_64-w64-mingw32/
 
     - name: Setup MSYS2
@@ -978,7 +978,7 @@ jobs:
     - name: Upload MinGW-w64 CRT
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-mingw-crt
+        name: windows-devkit-mingw-crt
         path: build/install/mingw-w64-crt/
         if-no-files-found: error
         retention-days: 1
@@ -1062,7 +1062,7 @@ jobs:
     - name: Upload libiconv
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-libiconv
+        name: windows-devkit-libiconv
         path: build/dependencies/install/libiconv/
         if-no-files-found: error
         retention-days: 1
@@ -1084,7 +1084,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
+        key: windows-devkit-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
 
     - name: Fetch GCC source
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1096,70 +1096,70 @@ jobs:
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-binutils
+        name: windows-devkit-binutils
         path: build/install/binutils/
 
     - name: Download MinGW-w64 headers
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mingw-headers
+        name: windows-devkit-mingw-headers
         path: dist/x86_64-w64-mingw32/
 
     - name: Download MinGW-w64 CRT
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mingw-crt
+        name: windows-devkit-mingw-crt
         path: dist/x86_64-w64-mingw32/
 
     - name: Download GMP
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-gmp
+        name: windows-devkit-gmp
         path: build/dependencies/install/gmp/
 
     - name: Download MPFR
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mpfr
+        name: windows-devkit-mpfr
         path: build/dependencies/install/mpfr/
 
     - name: Download MPC
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mpc
+        name: windows-devkit-mpc
         path: build/dependencies/install/mpc/
 
     - name: Download ISL
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-isl
+        name: windows-devkit-isl
         path: build/dependencies/install/isl/
 
     - name: Download zlib
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zlib
+        name: windows-devkit-zlib
         path: build/dependencies/install/zlib/
 
     - name: Download zstd
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zstd
+        name: windows-devkit-zstd
         path: build/dependencies/install/zstd/
 
     - name: Download libiconv
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-libiconv
+        name: windows-devkit-libiconv
         path: build/dependencies/install/libiconv/
 
     - name: Setup MSYS2
@@ -1205,12 +1205,12 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gcc
-        key: windows-gcc-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
+        key: windows-devkit-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-installed
+        name: windows-devkit-installed
         path: build/install/gcc/
         if-no-files-found: error
         retention-days: 7
@@ -1320,7 +1320,7 @@ jobs:
     - name: Upload OpenSSL
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-openssl
+        name: windows-devkit-openssl
         path: build/dependencies/install/openssl/
         if-no-files-found: error
         retention-days: 1
@@ -1355,7 +1355,7 @@ jobs:
       if: steps.cmake-cache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-openssl
+        name: windows-devkit-openssl
         path: build/dependencies/install/openssl/
 
     - name: Setup MSYS2
@@ -1403,7 +1403,7 @@ jobs:
     - name: Upload CMake
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-cmake
+        name: windows-devkit-cmake
         path: build/install/cmake/
         if-no-files-found: error
         retention-days: 1
@@ -1471,7 +1471,7 @@ jobs:
     - name: Upload Ninja
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-ninja
+        name: windows-devkit-ninja
         path: build/install/ninja/
         if-no-files-found: error
         retention-days: 1
@@ -1552,7 +1552,7 @@ jobs:
     - name: Upload pkgconf
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-pkgconf
+        name: windows-devkit-pkgconf
         path: build/install/pkgconf/
         if-no-files-found: error
         retention-days: 1
@@ -1632,7 +1632,7 @@ jobs:
     - name: Upload bzip2
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-bzip2
+        name: windows-devkit-bzip2
         path: build/dependencies/install/bzip2/
         if-no-files-found: error
         retention-days: 1
@@ -1714,7 +1714,7 @@ jobs:
     - name: Upload XZ
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-xz
+        name: windows-devkit-xz
         path: build/dependencies/install/xz/
         if-no-files-found: error
         retention-days: 1
@@ -1798,7 +1798,7 @@ jobs:
     - name: Upload LZ4
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-lz4
+        name: windows-devkit-lz4
         path: build/dependencies/install/lz4/
         if-no-files-found: error
         retention-days: 1
@@ -1874,7 +1874,7 @@ jobs:
     - name: Upload xxHash
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-xxhash
+        name: windows-devkit-xxhash
         path: build/dependencies/install/xxhash/
         if-no-files-found: error
         retention-days: 1
@@ -1950,7 +1950,7 @@ jobs:
     - name: Upload libdeflate
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-libdeflate
+        name: windows-devkit-libdeflate
         path: build/dependencies/install/libdeflate/
         if-no-files-found: error
         retention-days: 1
@@ -2026,7 +2026,7 @@ jobs:
     - name: Upload uthash
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-uthash
+        name: windows-devkit-uthash
         path: build/dependencies/install/uthash/
         if-no-files-found: error
         retention-days: 1
@@ -2092,7 +2092,7 @@ jobs:
     - name: Upload SQLite
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-sqlite
+        name: windows-devkit-sqlite
         path: build/dependencies/install/sqlite/
         if-no-files-found: error
         retention-days: 1
@@ -2159,7 +2159,7 @@ jobs:
     - name: Upload cJSON
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-cjson
+        name: windows-devkit-cjson
         path: build/dependencies/install/cjson/
         if-no-files-found: error
         retention-days: 1
@@ -2226,7 +2226,7 @@ jobs:
     - name: Upload Jansson
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-jansson
+        name: windows-devkit-jansson
         path: build/dependencies/install/jansson/
         if-no-files-found: error
         retention-days: 1
@@ -2293,7 +2293,7 @@ jobs:
     - name: Upload simdjson
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-simdjson
+        name: windows-devkit-simdjson
         path: build/dependencies/install/simdjson/
         if-no-files-found: error
         retention-days: 1
@@ -2358,7 +2358,7 @@ jobs:
     - name: Upload RapidJSON
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-rapidjson
+        name: windows-devkit-rapidjson
         path: build/dependencies/install/rapidjson/
         if-no-files-found: error
         retention-days: 1
@@ -2425,7 +2425,7 @@ jobs:
     - name: Upload Expat
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-expat
+        name: windows-devkit-expat
         path: build/dependencies/install/expat/
         if-no-files-found: error
         retention-days: 1
@@ -2492,7 +2492,7 @@ jobs:
     - name: Upload libxml2
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-libxml2
+        name: windows-devkit-libxml2
         path: build/dependencies/install/libxml2/
         if-no-files-found: error
         retention-days: 1
@@ -2559,7 +2559,7 @@ jobs:
     - name: Upload pugixml
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-pugixml
+        name: windows-devkit-pugixml
         path: build/dependencies/install/pugixml/
         if-no-files-found: error
         retention-days: 1
@@ -2626,7 +2626,7 @@ jobs:
     - name: Upload TinyXML-2
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-tinyxml2
+        name: windows-devkit-tinyxml2
         path: build/dependencies/install/tinyxml2/
         if-no-files-found: error
         retention-days: 1
@@ -2693,7 +2693,7 @@ jobs:
     - name: Upload libyaml
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-libyaml
+        name: windows-devkit-libyaml
         path: build/dependencies/install/libyaml/
         if-no-files-found: error
         retention-days: 1
@@ -2760,7 +2760,7 @@ jobs:
     - name: Upload yaml-cpp
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-yaml-cpp
+        name: windows-devkit-yaml-cpp
         path: build/dependencies/install/yaml-cpp/
         if-no-files-found: error
         retention-days: 1
@@ -2825,7 +2825,7 @@ jobs:
     - name: Upload toml++
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-tomlplusplus
+        name: windows-devkit-tomlplusplus
         path: build/dependencies/install/tomlplusplus/
         if-no-files-found: error
         retention-days: 1
@@ -2893,7 +2893,7 @@ jobs:
     - name: Upload libcsv
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-libcsv
+        name: windows-devkit-libcsv
         path: build/dependencies/install/libcsv/
         if-no-files-found: error
         retention-days: 1
@@ -2960,7 +2960,7 @@ jobs:
     - name: Upload utf8proc
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-utf8proc
+        name: windows-devkit-utf8proc
         path: build/dependencies/install/utf8proc/
         if-no-files-found: error
         retention-days: 1
@@ -3026,7 +3026,7 @@ jobs:
     - name: Upload ICU
       uses: actions/upload-artifact@v6
       with:
-        name: windows-gcc-icu
+        name: windows-devkit-icu
         path: build/dependencies/install/icu/
         if-no-files-found: error
         retention-days: 1
