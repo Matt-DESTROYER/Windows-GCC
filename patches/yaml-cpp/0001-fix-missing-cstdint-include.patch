@@ -1,6 +1,7 @@
 --- a/src/emitterutils.cpp
 +++ b/src/emitterutils.cpp
-@@ -10,6 +10,7 @@
+@@ -11,3 +11,4 @@
+ #include "yaml-cpp/binary.h"  // IWYU pragma: keep
  #include "yaml-cpp/null.h"
 +#include <cstdint>
  #include "yaml-cpp/ostream_wrapper.h"
