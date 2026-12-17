@@ -2,7 +2,7 @@
 set -euo pipefail
 
 target=x86_64-w64-mingw32
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 src="$root/work/sources/gmp-6.3.0"
 build="$root/build/dependencies/gmp"
