@@ -18,5 +18,5 @@ jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
     --enable-shared \
     --enable-static
 
-make -j"$jobs"
+make -o aclocal.m4 -j"$jobs"
 make install
