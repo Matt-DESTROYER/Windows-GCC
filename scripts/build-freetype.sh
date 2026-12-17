@@ -12,9 +12,14 @@ cmake -S "$src" -B "$build" \
 	-DCMAKE_INSTALL_PREFIX="$prefix" \
 	-DCMAKE_INSTALL_LIBDIR=lib \
 	-DCMAKE_PREFIX_PATH="$root/build/dependencies/install/zlib" \
+	-DZLIB_INCLUDE_DIR="$root/build/dependencies/install/zlib/include" \
+	-DZLIB_LIBRARY="$root/build/dependencies/install/zlib/lib/libz.a" \
+	-DFT_REQUIRE_ZLIB=ON \
 	-DBUILD_SHARED_LIBS=ON \
 	-DFT_DISABLE_BZIP2=ON \
-	-DFT_DISABLE_PNG=ON \
+	-DFT_DISABLE_PNG=OFF \
+	-DPNG_PNG_INCLUDE_DIR="$root/build/dependencies/install/libpng/include" \
+	-DPNG_LIBRARY="$root/build/dependencies/install/libpng/lib/libpng16.a" \
 	-DFT_DISABLE_HARFBUZZ=ON \
 	-DFT_DISABLE_BROTLI=ON
 

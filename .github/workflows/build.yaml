@@ -3169,7 +3169,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   freetype:
-    needs: [zlib]
+    needs: [zlib, libpng]
     runs-on: windows-latest
 
     steps:
@@ -3180,7 +3180,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/freetype
-        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh') }}
+        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'sources/libpng.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh', 'scripts/build-libpng.sh') }}
 
     - name: Fetch FreeType source
       if: steps.freetype-cache.outputs.cache-hit != 'true'
@@ -3194,6 +3194,13 @@ jobs:
       with:
         name: windows-devkit-zlib
         path: build/dependencies/install/zlib/
+
+    - name: Download libpng
+      if: steps.freetype-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-libpng
+        path: build/dependencies/install/libpng/
 
     - name: Setup MSYS2
       if: steps.freetype-cache.outputs.cache-hit != 'true'
@@ -3229,7 +3236,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/freetype
-        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh') }}
+        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'sources/libpng.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh', 'scripts/build-libpng.sh') }}
 
     - name: Upload FreeType
       uses: actions/upload-artifact@v6
@@ -3518,6 +3525,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   libtiff:
+    needs: [zlib, zstd, libjpeg-turbo]
     runs-on: windows-latest
 
     steps:
@@ -3528,13 +3536,34 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libtiff
-        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'scripts/build-libtiff.sh') }}
+        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libjpeg-turbo.toml', 'scripts/build-libtiff.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libjpeg-turbo.sh') }}
 
     - name: Fetch libtiff source
       if: steps.libtiff-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
         manifest: sources/libtiff.toml
+
+    - name: Download zlib
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-zlib
+        path: build/dependencies/install/zlib/
+
+    - name: Download zstd
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-zstd
+        path: build/dependencies/install/zstd/
+
+    - name: Download libjpeg-turbo
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-libjpeg-turbo
+        path: build/dependencies/install/libjpeg-turbo/
 
     - name: Setup MSYS2
       if: steps.libtiff-cache.outputs.cache-hit != 'true'
@@ -3570,7 +3599,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libtiff
-        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'scripts/build-libtiff.sh') }}
+        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libjpeg-turbo.toml', 'scripts/build-libtiff.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libjpeg-turbo.sh') }}
 
     - name: Upload libtiff
       uses: actions/upload-artifact@v6
