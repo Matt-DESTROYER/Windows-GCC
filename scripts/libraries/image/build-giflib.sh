@@ -6,8 +6,18 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 src="$root/work/sources/giflib-6.1.3"
 prefix="$root/build/dependencies/install/giflib"
 
-make -C "$src" -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+cd "$src"
+make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))" libgif.a libutil.a
 
-make -C "$src" install \
-	PREFIX="$prefix" \
-	INSTALL="install"
+# shared: libgif first, then libutil linked against it.
+cc -shared -o libgif-7.dll -Wl,--out-implib,libgif.dll.a \
+	dgif_lib.o egif_lib.o gifalloc.o gif_err.o gif_font.o gif_hash.o \
+	openbsd-reallocarray.o quantize.o -lm
+cc -shared -o libutil-7.dll -Wl,--out-implib,libutil.dll.a \
+	qprintf.o getarg.o -L. -lgif
+
+mkdir -p "$prefix/lib" "$prefix/bin" "$prefix/include"
+install -m 644 libgif.a libutil.a libgif.dll.a libutil.dll.a "$prefix/lib/"
+install -m 755 libgif-7.dll libutil-7.dll "$prefix/bin/"
+install -m 644 gif_lib.h "$prefix/include/"
+install -m 644 LICENSE "$prefix/LICENSE"

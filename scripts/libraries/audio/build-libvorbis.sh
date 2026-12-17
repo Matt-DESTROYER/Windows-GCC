@@ -8,6 +8,13 @@ build="$root/build/libvorbis"
 prefix="$root/build/dependencies/install/libvorbis"
 ogg_prefix="$root/build/dependencies/install/libogg"
 
+patch_file="$root/patches/libvorbis/0001-use-def-files-only-with-msvc.patch"
+if patch --dry-run --silent --reverse -p1 -d "$src" -i "$patch_file"; then
+	echo "libvorbis patch already applied."
+else
+	patch --batch --forward -p1 -d "$src" -i "$patch_file"
+fi
+
 cmake -S "$src" -B "$build" \
 	-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 	-DCMAKE_BUILD_TYPE=Release \

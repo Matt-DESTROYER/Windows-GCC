@@ -5,7 +5,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
 src="$root/work/sources/libpng"
 build="$root/build/libpng"
-prefix="$root/build/dependencies/install/libpng"
+prefix="$root/build/dependencies/install/libpng-1.6.59"
 
 cmake -S "$src" -B "$build" \
 	-DCMAKE_BUILD_TYPE=Release \
@@ -16,7 +16,7 @@ cmake -S "$src" -B "$build" \
 	-DZLIB_INCLUDE_DIR="$root/build/dependencies/install/zlib/include" \
 	-DZLIB_LIBRARY="$root/build/dependencies/install/zlib/lib/libz.a" \
 	-DPNG_SHARED=ON \
-	-DPNG_STATIC=OFF \
+	-DPNG_STATIC=ON \
 	-DPNG_TESTS=OFF
 
 cmake --build "$build" --parallel

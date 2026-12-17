@@ -1,0 +1,13 @@
+--- a/lib/CMakeLists.txt
++++ b/lib/CMakeLists.txt
+@@ -61,7 +61,9 @@
+     list(APPEND VORBIS_SOURCES vorbisenc.c)
+ endif()
+ 
+-if(WIN32)
++# The .def export files are only understood by MSVC's linker. GCC passes
++# them straight to ld, which fails to parse them, so only use them with MSVC.
++if(MSVC)
+     list(APPEND VORBIS_SOURCES ../win32/vorbis.def)
+     list(APPEND VORBISENC_SOURCES ../win32/vorbisenc.def)
+     list(APPEND VORBISFILE_SOURCES ../win32/vorbisfile.def)
