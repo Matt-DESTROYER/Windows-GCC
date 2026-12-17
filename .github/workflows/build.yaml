@@ -27,13 +27,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/zlib
-        key: windows-zlib-${{ hashFiles('sources/zlib.toml', 'scripts/build-zlib.sh') }}
+        key: windows-zlib-${{ hashFiles('sources/libraries/compression/zlib.toml', 'scripts/libraries/compression/build-zlib.sh') }}
 
     - name: Fetch zlib source
       if: steps.zlib-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/zlib.toml
+        manifest: sources/libraries/compression/zlib.toml
 
     - name: Setup MSYS2
       if: steps.zlib-cache.outputs.cache-hit != 'true'
@@ -48,7 +48,7 @@ jobs:
     - name: Build zlib
       if: steps.zlib-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-zlib.sh
+      run: bash scripts/libraries/compression/build-zlib.sh
 
     - name: Verify zlib
       shell: pwsh
@@ -96,7 +96,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/zlib
-        key: windows-zlib-${{ hashFiles('sources/zlib.toml', 'scripts/build-zlib.sh') }}
+        key: windows-zlib-${{ hashFiles('sources/libraries/compression/zlib.toml', 'scripts/libraries/compression/build-zlib.sh') }}
 
     - name: Upload zlib
       uses: actions/upload-artifact@v6
@@ -121,13 +121,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/zstd
-        key: windows-zstd-${{ hashFiles('sources/zstd.toml', 'scripts/build-zstd.sh') }}
+        key: windows-zstd-${{ hashFiles('sources/libraries/compression/zstd.toml', 'scripts/libraries/compression/build-zstd.sh') }}
 
     - name: Fetch zstd source
       if: steps.zstd-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/zstd.toml
+        manifest: sources/libraries/compression/zstd.toml
 
     - name: Setup MSYS2
       if: steps.zstd-cache.outputs.cache-hit != 'true'
@@ -142,7 +142,7 @@ jobs:
     - name: Build zstd
       if: steps.zstd-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-zstd.sh
+      run: bash scripts/libraries/compression/build-zstd.sh
 
     - name: Verify zstd
       if: steps.zstd-cache.outputs.cache-hit != 'true'
@@ -169,7 +169,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/zstd
-        key: windows-zstd-${{ hashFiles('sources/zstd.toml', 'scripts/build-zstd.sh') }}
+        key: windows-zstd-${{ hashFiles('sources/libraries/compression/zstd.toml', 'scripts/libraries/compression/build-zstd.sh') }}
 
     - name: Upload zstd
       uses: actions/upload-artifact@v6
@@ -197,13 +197,13 @@ jobs:
         path: |
           build/binutils
           build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/binutils.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        key: windows-binutils-${{ hashFiles('sources/toolchain/binutils.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'scripts/toolchain/build-binutils.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh') }}
 
     - name: Fetch Binutils source
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/binutils.toml
+        manifest: sources/toolchain/binutils.toml
 
     - name: Download zlib
       if: steps.binutils-cache.outputs.cache-hit != 'true'
@@ -236,7 +236,7 @@ jobs:
     - name: Build binutils
       if: steps.binutils-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-binutils.sh
+      run: bash scripts/toolchain/build-binutils.sh
 
     - name: Verify binutils
       if: steps.binutils-cache.outputs.cache-hit != 'true'
@@ -287,7 +287,7 @@ jobs:
         path: |
           build/binutils
           build/install/binutils
-        key: windows-binutils-${{ hashFiles('sources/binutils.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'scripts/build-binutils.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh') }}
+        key: windows-binutils-${{ hashFiles('sources/toolchain/binutils.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'scripts/toolchain/build-binutils.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh') }}
 
     - name: Upload binutils
       uses: actions/upload-artifact@v6
@@ -312,13 +312,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/ncurses
-        key: windows-ncurses-${{ hashFiles('sources/ncurses.toml', 'scripts/build-ncurses.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch') }}
+        key: windows-ncurses-${{ hashFiles('sources/libraries/terminal/ncurses.toml', 'scripts/libraries/terminal/build-ncurses.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch') }}
 
     - name: Fetch ncurses source
       if: steps.ncurses-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/ncurses.toml
+        manifest: sources/libraries/terminal/ncurses.toml
 
     - name: Setup MSYS2
       if: steps.ncurses-cache.outputs.cache-hit != 'true'
@@ -333,7 +333,7 @@ jobs:
     - name: Build ncurses
       if: steps.ncurses-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-ncurses.sh
+      run: bash scripts/libraries/terminal/build-ncurses.sh
 
     - name: Verify ncurses
       shell: pwsh
@@ -361,7 +361,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/ncurses
-        key: windows-ncurses-${{ hashFiles('sources/ncurses.toml', 'scripts/build-ncurses.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch') }}
+        key: windows-ncurses-${{ hashFiles('sources/libraries/terminal/ncurses.toml', 'scripts/libraries/terminal/build-ncurses.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch') }}
 
     - name: Upload ncurses
       uses: actions/upload-artifact@v6
@@ -387,13 +387,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh', 'scripts/build-xxhash.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh') }}
 
     - name: Fetch GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/gdb.toml
+        manifest: sources/toolchain/gdb.toml
 
     - name: Download GMP
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -447,7 +447,7 @@ jobs:
     - name: Build GDB
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-gdb.sh
+      run: bash scripts/toolchain/build-gdb.sh
 
     - name: Verify GDB
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -464,7 +464,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh', 'scripts/build-xxhash.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6
@@ -491,13 +491,13 @@ jobs:
         path: |
           build/make
           build/install/make
-        key: windows-make-${{ hashFiles('sources/make.toml', 'scripts/build-make.sh', 'patches/make/0001-fix-c23-getenv-declarations.patch') }}
+        key: windows-make-${{ hashFiles('sources/build-tools/make.toml', 'scripts/build-tools/build-make.sh', 'patches/make/0001-fix-c23-getenv-declarations.patch') }}
 
     - name: Fetch Make source
       if: steps.make-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/make.toml
+        manifest: sources/build-tools/make.toml
 
     - name: Setup MSYS2
       if: steps.make-cache.outputs.cache-hit != 'true'
@@ -512,7 +512,7 @@ jobs:
     - name: Build Make
       if: steps.make-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-make.sh
+      run: bash scripts/build-tools/build-make.sh
 
     - name: Verify Make
       if: steps.make-cache.outputs.cache-hit != 'true'
@@ -531,7 +531,7 @@ jobs:
         path: |
           build/make
           build/install/make
-        key: windows-make-${{ hashFiles('sources/make.toml', 'scripts/build-make.sh', 'patches/make/0001-fix-c23-getenv-declarations.patch') }}
+        key: windows-make-${{ hashFiles('sources/build-tools/make.toml', 'scripts/build-tools/build-make.sh', 'patches/make/0001-fix-c23-getenv-declarations.patch') }}
 
     - name: Upload Make
       uses: actions/upload-artifact@v6
@@ -558,13 +558,13 @@ jobs:
         path: |
           build/mingw-w64-headers
           build/install/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/mingw-headers.toml', 'scripts/build-mingw-w64-headers.sh') }}
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/toolchain/mingw-headers.toml', 'scripts/toolchain/build-mingw-w64-headers.sh') }}
 
     - name: Fetch MinGW-w64 source
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/mingw-headers.toml
+        manifest: sources/toolchain/mingw-headers.toml
 
     - name: Setup MSYS2
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
@@ -579,7 +579,7 @@ jobs:
     - name: Build MinGW-w64 headers
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-mingw-w64-headers.sh
+      run: bash scripts/toolchain/build-mingw-w64-headers.sh
 
     - name: Verify MinGW-w64 headers
       if: steps.mingw-headers-cache.outputs.cache-hit != 'true'
@@ -603,7 +603,7 @@ jobs:
         path: |
           build/mingw-w64-headers
           build/install/mingw-w64-headers
-        key: windows-mingw-w64-headers-${{ hashFiles('sources/mingw-headers.toml', 'scripts/build-mingw-w64-headers.sh') }}
+        key: windows-mingw-w64-headers-${{ hashFiles('sources/toolchain/mingw-headers.toml', 'scripts/toolchain/build-mingw-w64-headers.sh') }}
 
     - name: Upload MinGW-w64 headers
       uses: actions/upload-artifact@v6
@@ -628,13 +628,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/gmp.toml', 'scripts/build-gmp.sh') }}
+        key: windows-gmp-${{ hashFiles('sources/toolchain/gmp.toml', 'scripts/toolchain/build-gmp.sh') }}
 
     - name: Fetch GMP source
       if: steps.gmp-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/gmp.toml
+        manifest: sources/toolchain/gmp.toml
 
     - name: Setup MSYS2
       if: steps.gmp-cache.outputs.cache-hit != 'true'
@@ -650,7 +650,7 @@ jobs:
     - name: Build GMP
       if: steps.gmp-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-gmp.sh
+      run: bash scripts/toolchain/build-gmp.sh
 
     - name: Verify GMP
       if: steps.gmp-cache.outputs.cache-hit != 'true'
@@ -665,7 +665,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/gmp
-        key: windows-gmp-${{ hashFiles('sources/gmp.toml', 'scripts/build-gmp.sh') }}
+        key: windows-gmp-${{ hashFiles('sources/toolchain/gmp.toml', 'scripts/toolchain/build-gmp.sh') }}
 
     - name: Upload GMP
       uses: actions/upload-artifact@v6
@@ -691,13 +691,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/mpfr.toml', 'sources/gmp.toml', 'scripts/build-mpfr.sh', 'scripts/build-gmp.sh') }}
+        key: windows-mpfr-${{ hashFiles('sources/toolchain/mpfr.toml', 'sources/toolchain/gmp.toml', 'scripts/toolchain/build-mpfr.sh', 'scripts/toolchain/build-gmp.sh') }}
 
     - name: Fetch MPFR source
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/mpfr.toml
+        manifest: sources/toolchain/mpfr.toml
 
     - name: Download GMP
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
@@ -720,7 +720,7 @@ jobs:
     - name: Build MPFR
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-mpfr.sh
+      run: bash scripts/toolchain/build-mpfr.sh
 
     - name: Verify MPFR
       if: steps.mpfr-cache.outputs.cache-hit != 'true'
@@ -735,7 +735,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/mpfr
-        key: windows-mpfr-${{ hashFiles('sources/mpfr.toml', 'sources/gmp.toml', 'scripts/build-mpfr.sh', 'scripts/build-gmp.sh') }}
+        key: windows-mpfr-${{ hashFiles('sources/toolchain/mpfr.toml', 'sources/toolchain/gmp.toml', 'scripts/toolchain/build-mpfr.sh', 'scripts/toolchain/build-gmp.sh') }}
 
     - name: Upload MPFR
       uses: actions/upload-artifact@v6
@@ -761,13 +761,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/isl.toml', 'sources/gmp.toml', 'scripts/build-isl.sh', 'scripts/build-gmp.sh') }}
+        key: windows-isl-${{ hashFiles('sources/toolchain/isl.toml', 'sources/toolchain/gmp.toml', 'scripts/toolchain/build-isl.sh', 'scripts/toolchain/build-gmp.sh') }}
 
     - name: Fetch ISL source
       if: steps.isl-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/isl.toml
+        manifest: sources/toolchain/isl.toml
 
     - name: Download GMP
       if: steps.isl-cache.outputs.cache-hit != 'true'
@@ -790,7 +790,7 @@ jobs:
     - name: Build ISL
       if: steps.isl-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-isl.sh
+      run: bash scripts/toolchain/build-isl.sh
 
     - name: Verify ISL
       if: steps.isl-cache.outputs.cache-hit != 'true'
@@ -805,7 +805,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/isl
-        key: windows-isl-${{ hashFiles('sources/isl.toml', 'sources/gmp.toml', 'scripts/build-isl.sh', 'scripts/build-gmp.sh') }}
+        key: windows-isl-${{ hashFiles('sources/toolchain/isl.toml', 'sources/toolchain/gmp.toml', 'scripts/toolchain/build-isl.sh', 'scripts/toolchain/build-gmp.sh') }}
 
     - name: Upload ISL
       uses: actions/upload-artifact@v6
@@ -831,13 +831,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/mpc.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'scripts/build-mpc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        key: windows-mpc-${{ hashFiles('sources/toolchain/mpc.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'scripts/toolchain/build-mpc.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh') }}
 
     - name: Fetch MPC source
       if: steps.mpc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/mpc.toml
+        manifest: sources/toolchain/mpc.toml
 
     - name: Download GMP
       if: steps.mpc-cache.outputs.cache-hit != 'true'
@@ -867,7 +867,7 @@ jobs:
     - name: Build MPC
       if: steps.mpc-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-mpc.sh
+      run: bash scripts/toolchain/build-mpc.sh
 
     - name: Verify MPC
       if: steps.mpc-cache.outputs.cache-hit != 'true'
@@ -882,7 +882,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/mpc
-        key: windows-mpc-${{ hashFiles('sources/mpc.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'scripts/build-mpc.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh') }}
+        key: windows-mpc-${{ hashFiles('sources/toolchain/mpc.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'scripts/toolchain/build-mpc.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh') }}
 
     - name: Upload MPC
       uses: actions/upload-artifact@v6
@@ -910,13 +910,13 @@ jobs:
         path: |
           build/mingw-w64-crt
           build/install/mingw-w64-crt
-        key: windows-mingw-w64-crt-${{ hashFiles('sources/mingw-crt.toml', 'sources/mingw-headers.toml', 'sources/binutils.toml', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-binutils.sh') }}
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/toolchain/mingw-crt.toml', 'sources/toolchain/mingw-headers.toml', 'sources/toolchain/binutils.toml', 'scripts/toolchain/build-mingw-w64-crt.sh', 'scripts/toolchain/build-mingw-w64-headers.sh', 'scripts/toolchain/build-binutils.sh') }}
 
     - name: Fetch MinGW-w64 source
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/mingw-crt.toml
+        manifest: sources/toolchain/mingw-crt.toml
 
     - name: Download binutils
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
@@ -945,7 +945,7 @@ jobs:
     - name: Build MinGW-w64 CRT
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-mingw-w64-crt.sh
+      run: bash scripts/toolchain/build-mingw-w64-crt.sh
 
     - name: Verify MinGW-w64 CRT
       if: steps.mingw-crt-cache.outputs.cache-hit != 'true'
@@ -973,7 +973,7 @@ jobs:
         path: |
           build/mingw-w64-crt
           build/install/mingw-w64-crt
-        key: windows-mingw-w64-crt-${{ hashFiles('sources/mingw-crt.toml', 'sources/mingw-headers.toml', 'sources/binutils.toml', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-binutils.sh') }}
+        key: windows-mingw-w64-crt-${{ hashFiles('sources/toolchain/mingw-crt.toml', 'sources/toolchain/mingw-headers.toml', 'sources/toolchain/binutils.toml', 'scripts/toolchain/build-mingw-w64-crt.sh', 'scripts/toolchain/build-mingw-w64-headers.sh', 'scripts/toolchain/build-binutils.sh') }}
 
     - name: Upload MinGW-w64 CRT
       uses: actions/upload-artifact@v6
@@ -999,13 +999,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libiconv
-        key: windows-libiconv-${{ hashFiles('sources/libiconv.toml', 'scripts/build-libiconv.sh') }}
+        key: windows-libiconv-${{ hashFiles('sources/libraries/text/libiconv.toml', 'scripts/libraries/text/build-libiconv.sh') }}
 
     - name: Fetch libiconv source
       if: steps.libiconv-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libiconv.toml
+        manifest: sources/libraries/text/libiconv.toml
 
     - name: Setup MSYS2
       if: steps.libiconv-cache.outputs.cache-hit != 'true'
@@ -1020,7 +1020,7 @@ jobs:
     - name: Build libiconv
       if: steps.libiconv-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libiconv.sh
+      run: bash scripts/libraries/text/build-libiconv.sh
 
     - name: Verify libiconv
       shell: pwsh
@@ -1057,7 +1057,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libiconv
-        key: windows-libiconv-${{ hashFiles('sources/libiconv.toml', 'scripts/build-libiconv.sh') }}
+        key: windows-libiconv-${{ hashFiles('sources/libraries/text/libiconv.toml', 'scripts/libraries/text/build-libiconv.sh') }}
 
     - name: Upload libiconv
       uses: actions/upload-artifact@v6
@@ -1084,13 +1084,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gcc
-        key: windows-devkit-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
+        key: windows-devkit-${{ hashFiles('sources/toolchain/gcc.toml', 'sources/toolchain/binutils.toml', 'sources/toolchain/mingw-headers.toml', 'sources/toolchain/mingw-crt.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/toolchain/mpc.toml', 'sources/toolchain/isl.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/text/libiconv.toml', 'scripts/toolchain/build-gcc.sh', 'scripts/toolchain/build-binutils.sh', 'scripts/toolchain/build-mingw-w64-headers.sh', 'scripts/toolchain/build-mingw-w64-crt.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/toolchain/build-mpc.sh', 'scripts/toolchain/build-isl.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/text/build-libiconv.sh') }}
 
     - name: Fetch GCC source
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/gcc.toml
+        manifest: sources/toolchain/gcc.toml
 
     - name: Download binutils
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1181,7 +1181,7 @@ jobs:
     - name: Build GCC
       if: steps.gcc-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-gcc.sh
+      run: bash scripts/toolchain/build-gcc.sh
 
     - name: Verify GCC
       if: steps.gcc-cache.outputs.cache-hit != 'true'
@@ -1205,7 +1205,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gcc
-        key: windows-devkit-${{ hashFiles('sources/gcc.toml', 'sources/binutils.toml', 'sources/mingw-headers.toml', 'sources/mingw-crt.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/mpc.toml', 'sources/isl.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libiconv.toml', 'scripts/build-gcc.sh', 'scripts/build-binutils.sh', 'scripts/build-mingw-w64-headers.sh', 'scripts/build-mingw-w64-crt.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-mpc.sh', 'scripts/build-isl.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libiconv.sh') }}
+        key: windows-devkit-${{ hashFiles('sources/toolchain/gcc.toml', 'sources/toolchain/binutils.toml', 'sources/toolchain/mingw-headers.toml', 'sources/toolchain/mingw-crt.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/toolchain/mpc.toml', 'sources/toolchain/isl.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/text/libiconv.toml', 'scripts/toolchain/build-gcc.sh', 'scripts/toolchain/build-binutils.sh', 'scripts/toolchain/build-mingw-w64-headers.sh', 'scripts/toolchain/build-mingw-w64-crt.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/toolchain/build-mpc.sh', 'scripts/toolchain/build-isl.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/text/build-libiconv.sh') }}
 
     - name: Upload GCC
       uses: actions/upload-artifact@v6
@@ -1232,13 +1232,13 @@ jobs:
         path: |
           build/openssl
           build/dependencies/install/openssl
-        key: windows-openssl-${{ hashFiles('sources/openssl.toml', 'scripts/build-openssl.sh') }}
+        key: windows-openssl-${{ hashFiles('sources/libraries/crypto/openssl.toml', 'scripts/libraries/crypto/build-openssl.sh') }}
 
     - name: Fetch OpenSSL source
       if: steps.openssl-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/openssl.toml
+        manifest: sources/libraries/crypto/openssl.toml
 
     - name: Setup MSYS2
       if: steps.openssl-cache.outputs.cache-hit != 'true'
@@ -1255,7 +1255,7 @@ jobs:
     - name: Build OpenSSL
       if: steps.openssl-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-openssl.sh
+      run: bash scripts/libraries/crypto/build-openssl.sh
 
     - name: Verify OpenSSL
       shell: pwsh
@@ -1315,7 +1315,7 @@ jobs:
         path: |
           build/openssl
           build/dependencies/install/openssl
-        key: windows-openssl-${{ hashFiles('sources/openssl.toml', 'scripts/build-openssl.sh') }}
+        key: windows-openssl-${{ hashFiles('sources/libraries/crypto/openssl.toml', 'scripts/libraries/crypto/build-openssl.sh') }}
 
     - name: Upload OpenSSL
       uses: actions/upload-artifact@v6
@@ -1343,13 +1343,13 @@ jobs:
         path: |
           build/cmake
           build/install/cmake
-        key: windows-cmake-${{ hashFiles('sources/cmake.toml', 'sources/openssl.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
+        key: windows-cmake-${{ hashFiles('sources/build-tools/cmake.toml', 'sources/libraries/crypto/openssl.toml', 'scripts/build-tools/build-cmake.sh', 'scripts/libraries/crypto/build-openssl.sh') }}
 
     - name: Fetch CMake source
       if: steps.cmake-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/cmake.toml
+        manifest: sources/build-tools/cmake.toml
 
     - name: Download OpenSSL
       if: steps.cmake-cache.outputs.cache-hit != 'true'
@@ -1371,7 +1371,7 @@ jobs:
     - name: Build CMake
       if: steps.cmake-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-cmake.sh
+      run: bash scripts/build-tools/build-cmake.sh
 
     - name: Verify CMake
       shell: pwsh
@@ -1398,7 +1398,7 @@ jobs:
         path: |
           build/cmake
           build/install/cmake
-        key: windows-cmake-${{ hashFiles('sources/cmake.toml', 'sources/openssl.toml', 'scripts/build-cmake.sh', 'scripts/build-openssl.sh') }}
+        key: windows-cmake-${{ hashFiles('sources/build-tools/cmake.toml', 'sources/libraries/crypto/openssl.toml', 'scripts/build-tools/build-cmake.sh', 'scripts/libraries/crypto/build-openssl.sh') }}
 
     - name: Upload CMake
       uses: actions/upload-artifact@v6
@@ -1423,13 +1423,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/ninja
-        key: windows-ninja-${{ hashFiles('sources/ninja.toml', 'scripts/build-ninja.sh') }}
+        key: windows-ninja-${{ hashFiles('sources/build-tools/ninja.toml', 'scripts/build-tools/build-ninja.sh') }}
 
     - name: Fetch Ninja source
       if: steps.ninja-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/ninja.toml
+        manifest: sources/build-tools/ninja.toml
 
     - name: Setup MSYS2
       if: steps.ninja-cache.outputs.cache-hit != 'true'
@@ -1445,7 +1445,7 @@ jobs:
     - name: Build Ninja
       if: steps.ninja-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-ninja.sh
+      run: bash scripts/build-tools/build-ninja.sh
 
     - name: Verify Ninja
       shell: pwsh
@@ -1466,7 +1466,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/ninja
-        key: windows-ninja-${{ hashFiles('sources/ninja.toml', 'scripts/build-ninja.sh') }}
+        key: windows-ninja-${{ hashFiles('sources/build-tools/ninja.toml', 'scripts/build-tools/build-ninja.sh') }}
 
     - name: Upload Ninja
       uses: actions/upload-artifact@v6
@@ -1493,13 +1493,13 @@ jobs:
         path: |
           build/pkgconf
           build/install/pkgconf
-        key: windows-pkgconf-${{ hashFiles('sources/pkgconf.toml', 'scripts/build-pkgconf.sh') }}
+        key: windows-pkgconf-${{ hashFiles('sources/build-tools/pkgconf.toml', 'scripts/build-tools/build-pkgconf.sh') }}
 
     - name: Fetch pkgconf source
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/pkgconf.toml
+        manifest: sources/build-tools/pkgconf.toml
 
     - name: Setup MSYS2
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
@@ -1517,7 +1517,7 @@ jobs:
     - name: Build pkgconf
       if: steps.pkgconf-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-pkgconf.sh
+      run: bash scripts/build-tools/build-pkgconf.sh
       env:
         PKG_CONFIG_PATH: ""
         Python_ROOT_DIR: ""
@@ -1547,7 +1547,7 @@ jobs:
         path: |
           build/pkgconf
           build/install/pkgconf
-        key: windows-pkgconf-${{ hashFiles('sources/pkgconf.toml', 'scripts/build-pkgconf.sh') }}
+        key: windows-pkgconf-${{ hashFiles('sources/build-tools/pkgconf.toml', 'scripts/build-tools/build-pkgconf.sh') }}
 
     - name: Upload pkgconf
       uses: actions/upload-artifact@v6
@@ -1572,13 +1572,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/bzip2
-        key: windows-bzip2-${{ hashFiles('sources/bzip2.toml', 'scripts/build-bzip2.sh') }}
+        key: windows-bzip2-${{ hashFiles('sources/libraries/compression/bzip2.toml', 'scripts/libraries/compression/build-bzip2.sh') }}
 
     - name: Fetch bzip2 source
       if: steps.bzip2-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/bzip2.toml
+        manifest: sources/libraries/compression/bzip2.toml
 
     - name: Setup MSYS2
       if: steps.bzip2-cache.outputs.cache-hit != 'true'
@@ -1593,7 +1593,7 @@ jobs:
     - name: Build bzip2
       if: steps.bzip2-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-bzip2.sh
+      run: bash scripts/libraries/compression/build-bzip2.sh
 
     - name: Verify bzip2
       shell: pwsh
@@ -1627,7 +1627,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/bzip2
-        key: windows-bzip2-${{ hashFiles('sources/bzip2.toml', 'scripts/build-bzip2.sh') }}
+        key: windows-bzip2-${{ hashFiles('sources/libraries/compression/bzip2.toml', 'scripts/libraries/compression/build-bzip2.sh') }}
 
     - name: Upload bzip2
       uses: actions/upload-artifact@v6
@@ -1652,13 +1652,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/xz
-        key: windows-xz-${{ hashFiles('sources/xz.toml', 'scripts/build-xz.sh') }}
+        key: windows-xz-${{ hashFiles('sources/libraries/compression/xz.toml', 'scripts/libraries/compression/build-xz.sh') }}
 
     - name: Fetch XZ source
       if: steps.xz-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/xz.toml
+        manifest: sources/libraries/compression/xz.toml
 
     - name: Setup MSYS2
       if: steps.xz-cache.outputs.cache-hit != 'true'
@@ -1675,7 +1675,7 @@ jobs:
     - name: Build XZ
       if: steps.xz-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-xz.sh
+      run: bash scripts/libraries/compression/build-xz.sh
 
     - name: Verify XZ
       shell: pwsh
@@ -1709,7 +1709,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/xz
-        key: windows-xz-${{ hashFiles('sources/xz.toml', 'scripts/build-xz.sh') }}
+        key: windows-xz-${{ hashFiles('sources/libraries/compression/xz.toml', 'scripts/libraries/compression/build-xz.sh') }}
 
     - name: Upload XZ
       uses: actions/upload-artifact@v6
@@ -1734,13 +1734,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/lz4
-        key: windows-lz4-${{ hashFiles('sources/lz4.toml', 'scripts/build-lz4.sh') }}
+        key: windows-lz4-${{ hashFiles('sources/libraries/compression/lz4.toml', 'scripts/libraries/compression/build-lz4.sh') }}
 
     - name: Fetch LZ4 source
       if: steps.lz4-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/lz4.toml
+        manifest: sources/libraries/compression/lz4.toml
 
     - name: Setup MSYS2
       if: steps.lz4-cache.outputs.cache-hit != 'true'
@@ -1757,7 +1757,7 @@ jobs:
     - name: Build LZ4
       if: steps.lz4-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-lz4.sh
+      run: bash scripts/libraries/compression/build-lz4.sh
 
     - name: Verify LZ4
       shell: pwsh
@@ -1793,7 +1793,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/lz4
-        key: windows-lz4-${{ hashFiles('sources/lz4.toml', 'scripts/build-lz4.sh') }}
+        key: windows-lz4-${{ hashFiles('sources/libraries/compression/lz4.toml', 'scripts/libraries/compression/build-lz4.sh') }}
 
     - name: Upload LZ4
       uses: actions/upload-artifact@v6
@@ -1818,13 +1818,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/xxhash
-        key: windows-xxhash-${{ hashFiles('sources/xxhash.toml', 'scripts/build-xxhash.sh') }}
+        key: windows-xxhash-${{ hashFiles('sources/libraries/utility/xxhash.toml', 'scripts/libraries/utility/build-xxhash.sh') }}
 
     - name: Fetch xxHash source
       if: steps.xxhash-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/xxhash.toml
+        manifest: sources/libraries/utility/xxhash.toml
 
     - name: Setup MSYS2
       if: steps.xxhash-cache.outputs.cache-hit != 'true'
@@ -1841,7 +1841,7 @@ jobs:
     - name: Build xxHash
       if: steps.xxhash-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-xxhash.sh
+      run: bash scripts/libraries/utility/build-xxhash.sh
 
     - name: Verify xxHash
       shell: pwsh
@@ -1869,7 +1869,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/xxhash
-        key: windows-xxhash-${{ hashFiles('sources/xxhash.toml', 'scripts/build-xxhash.sh') }}
+        key: windows-xxhash-${{ hashFiles('sources/libraries/utility/xxhash.toml', 'scripts/libraries/utility/build-xxhash.sh') }}
 
     - name: Upload xxHash
       uses: actions/upload-artifact@v6
@@ -1894,13 +1894,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libdeflate
-        key: windows-libdeflate-${{ hashFiles('sources/libdeflate.toml', 'scripts/build-libdeflate.sh') }}
+        key: windows-libdeflate-${{ hashFiles('sources/libraries/compression/libdeflate.toml', 'scripts/libraries/compression/build-libdeflate.sh') }}
 
     - name: Fetch libdeflate source
       if: steps.libdeflate-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libdeflate.toml
+        manifest: sources/libraries/compression/libdeflate.toml
 
     - name: Setup MSYS2
       if: steps.libdeflate-cache.outputs.cache-hit != 'true'
@@ -1917,7 +1917,7 @@ jobs:
     - name: Build libdeflate
       if: steps.libdeflate-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libdeflate.sh
+      run: bash scripts/libraries/compression/build-libdeflate.sh
 
     - name: Verify libdeflate
       shell: pwsh
@@ -1945,7 +1945,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libdeflate
-        key: windows-libdeflate-${{ hashFiles('sources/libdeflate.toml', 'scripts/build-libdeflate.sh') }}
+        key: windows-libdeflate-${{ hashFiles('sources/libraries/compression/libdeflate.toml', 'scripts/libraries/compression/build-libdeflate.sh') }}
 
     - name: Upload libdeflate
       uses: actions/upload-artifact@v6
@@ -1970,13 +1970,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/uthash
-        key: windows-uthash-${{ hashFiles('sources/uthash.toml', 'scripts/build-uthash.sh') }}
+        key: windows-uthash-${{ hashFiles('sources/libraries/utility/uthash.toml', 'scripts/libraries/utility/build-uthash.sh') }}
 
     - name: Fetch uthash source
       if: steps.uthash-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/uthash.toml
+        manifest: sources/libraries/utility/uthash.toml
 
     - name: Setup MSYS2
       if: steps.uthash-cache.outputs.cache-hit != 'true'
@@ -1991,7 +1991,7 @@ jobs:
     - name: Build uthash
       if: steps.uthash-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-uthash.sh
+      run: bash scripts/libraries/utility/build-uthash.sh
 
     - name: Verify uthash
       shell: pwsh
@@ -2021,7 +2021,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/uthash
-        key: windows-uthash-${{ hashFiles('sources/uthash.toml', 'scripts/build-uthash.sh') }}
+        key: windows-uthash-${{ hashFiles('sources/libraries/utility/uthash.toml', 'scripts/libraries/utility/build-uthash.sh') }}
 
     - name: Upload uthash
       uses: actions/upload-artifact@v6
@@ -2046,13 +2046,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/sqlite
-        key: windows-sqlite-${{ hashFiles('sources/sqlite.toml', 'scripts/build-sqlite.sh') }}
+        key: windows-sqlite-${{ hashFiles('sources/libraries/data/sqlite.toml', 'scripts/libraries/data/build-sqlite.sh') }}
 
     - name: Fetch SQLite source
       if: steps.sqlite-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/sqlite.toml
+        manifest: sources/libraries/data/sqlite.toml
 
     - name: Setup MSYS2
       if: steps.sqlite-cache.outputs.cache-hit != 'true'
@@ -2068,7 +2068,7 @@ jobs:
     - name: Build SQLite
       if: steps.sqlite-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-sqlite.sh
+      run: bash scripts/libraries/data/build-sqlite.sh
 
     - name: Verify SQLite
       shell: pwsh
@@ -2087,7 +2087,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/sqlite
-        key: windows-sqlite-${{ hashFiles('sources/sqlite.toml', 'scripts/build-sqlite.sh') }}
+        key: windows-sqlite-${{ hashFiles('sources/libraries/data/sqlite.toml', 'scripts/libraries/data/build-sqlite.sh') }}
 
     - name: Upload SQLite
       uses: actions/upload-artifact@v6
@@ -2112,13 +2112,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/cjson
-        key: windows-cjson-${{ hashFiles('sources/cjson.toml', 'scripts/build-cjson.sh') }}
+        key: windows-cjson-${{ hashFiles('sources/libraries/data/cjson.toml', 'scripts/libraries/data/build-cjson.sh') }}
 
     - name: Fetch cJSON source
       if: steps.cjson-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/cjson.toml
+        manifest: sources/libraries/data/cjson.toml
 
     - name: Setup MSYS2
       if: steps.cjson-cache.outputs.cache-hit != 'true'
@@ -2135,7 +2135,7 @@ jobs:
     - name: Build cJSON
       if: steps.cjson-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-cjson.sh
+      run: bash scripts/libraries/data/build-cjson.sh
 
     - name: Verify cJSON
       shell: pwsh
@@ -2154,7 +2154,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/cjson
-        key: windows-cjson-${{ hashFiles('sources/cjson.toml', 'scripts/build-cjson.sh') }}
+        key: windows-cjson-${{ hashFiles('sources/libraries/data/cjson.toml', 'scripts/libraries/data/build-cjson.sh') }}
 
     - name: Upload cJSON
       uses: actions/upload-artifact@v6
@@ -2179,13 +2179,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/jansson
-        key: windows-jansson-${{ hashFiles('sources/jansson.toml', 'scripts/build-jansson.sh') }}
+        key: windows-jansson-${{ hashFiles('sources/libraries/data/jansson.toml', 'scripts/libraries/data/build-jansson.sh') }}
 
     - name: Fetch Jansson source
       if: steps.jansson-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/jansson.toml
+        manifest: sources/libraries/data/jansson.toml
 
     - name: Setup MSYS2
       if: steps.jansson-cache.outputs.cache-hit != 'true'
@@ -2202,7 +2202,7 @@ jobs:
     - name: Build Jansson
       if: steps.jansson-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-jansson.sh
+      run: bash scripts/libraries/data/build-jansson.sh
 
     - name: Verify Jansson
       shell: pwsh
@@ -2221,7 +2221,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/jansson
-        key: windows-jansson-${{ hashFiles('sources/jansson.toml', 'scripts/build-jansson.sh') }}
+        key: windows-jansson-${{ hashFiles('sources/libraries/data/jansson.toml', 'scripts/libraries/data/build-jansson.sh') }}
 
     - name: Upload Jansson
       uses: actions/upload-artifact@v6
@@ -2246,13 +2246,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/simdjson
-        key: windows-simdjson-${{ hashFiles('sources/simdjson.toml', 'scripts/build-simdjson.sh') }}
+        key: windows-simdjson-${{ hashFiles('sources/libraries/data/simdjson.toml', 'scripts/libraries/data/build-simdjson.sh') }}
 
     - name: Fetch simdjson source
       if: steps.simdjson-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/simdjson.toml
+        manifest: sources/libraries/data/simdjson.toml
 
     - name: Setup MSYS2
       if: steps.simdjson-cache.outputs.cache-hit != 'true'
@@ -2269,7 +2269,7 @@ jobs:
     - name: Build simdjson
       if: steps.simdjson-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-simdjson.sh
+      run: bash scripts/libraries/data/build-simdjson.sh
 
     - name: Verify simdjson
       shell: pwsh
@@ -2288,7 +2288,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/simdjson
-        key: windows-simdjson-${{ hashFiles('sources/simdjson.toml', 'scripts/build-simdjson.sh') }}
+        key: windows-simdjson-${{ hashFiles('sources/libraries/data/simdjson.toml', 'scripts/libraries/data/build-simdjson.sh') }}
 
     - name: Upload simdjson
       uses: actions/upload-artifact@v6
@@ -2313,13 +2313,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/rapidjson
-        key: windows-rapidjson-${{ hashFiles('sources/rapidjson.toml', 'scripts/build-rapidjson.sh') }}
+        key: windows-rapidjson-${{ hashFiles('sources/libraries/data/rapidjson.toml', 'scripts/libraries/data/build-rapidjson.sh') }}
 
     - name: Fetch RapidJSON source
       if: steps.rapidjson-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/rapidjson.toml
+        manifest: sources/libraries/data/rapidjson.toml
 
     - name: Setup MSYS2
       if: steps.rapidjson-cache.outputs.cache-hit != 'true'
@@ -2334,7 +2334,7 @@ jobs:
     - name: Build RapidJSON
       if: steps.rapidjson-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-rapidjson.sh
+      run: bash scripts/libraries/data/build-rapidjson.sh
 
     - name: Verify RapidJSON
       shell: pwsh
@@ -2353,7 +2353,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/rapidjson
-        key: windows-rapidjson-${{ hashFiles('sources/rapidjson.toml', 'scripts/build-rapidjson.sh') }}
+        key: windows-rapidjson-${{ hashFiles('sources/libraries/data/rapidjson.toml', 'scripts/libraries/data/build-rapidjson.sh') }}
 
     - name: Upload RapidJSON
       uses: actions/upload-artifact@v6
@@ -2378,13 +2378,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/expat
-        key: windows-expat-${{ hashFiles('sources/expat.toml', 'scripts/build-expat.sh') }}
+        key: windows-expat-${{ hashFiles('sources/libraries/text/expat.toml', 'scripts/libraries/text/build-expat.sh') }}
 
     - name: Fetch Expat source
       if: steps.expat-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/expat.toml
+        manifest: sources/libraries/text/expat.toml
 
     - name: Setup MSYS2
       if: steps.expat-cache.outputs.cache-hit != 'true'
@@ -2401,7 +2401,7 @@ jobs:
     - name: Build Expat
       if: steps.expat-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-expat.sh
+      run: bash scripts/libraries/text/build-expat.sh
 
     - name: Verify Expat
       shell: pwsh
@@ -2420,7 +2420,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/expat
-        key: windows-expat-${{ hashFiles('sources/expat.toml', 'scripts/build-expat.sh') }}
+        key: windows-expat-${{ hashFiles('sources/libraries/text/expat.toml', 'scripts/libraries/text/build-expat.sh') }}
 
     - name: Upload Expat
       uses: actions/upload-artifact@v6
@@ -2445,13 +2445,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libxml2
-        key: windows-libxml2-${{ hashFiles('sources/libxml2.toml', 'scripts/build-libxml2.sh') }}
+        key: windows-libxml2-${{ hashFiles('sources/libraries/text/libxml2.toml', 'scripts/libraries/text/build-libxml2.sh') }}
 
     - name: Fetch libxml2 source
       if: steps.libxml2-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libxml2.toml
+        manifest: sources/libraries/text/libxml2.toml
 
     - name: Setup MSYS2
       if: steps.libxml2-cache.outputs.cache-hit != 'true'
@@ -2468,7 +2468,7 @@ jobs:
     - name: Build libxml2
       if: steps.libxml2-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libxml2.sh
+      run: bash scripts/libraries/text/build-libxml2.sh
 
     - name: Verify libxml2
       shell: pwsh
@@ -2487,7 +2487,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libxml2
-        key: windows-libxml2-${{ hashFiles('sources/libxml2.toml', 'scripts/build-libxml2.sh') }}
+        key: windows-libxml2-${{ hashFiles('sources/libraries/text/libxml2.toml', 'scripts/libraries/text/build-libxml2.sh') }}
 
     - name: Upload libxml2
       uses: actions/upload-artifact@v6
@@ -2512,13 +2512,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/pugixml
-        key: windows-pugixml-${{ hashFiles('sources/pugixml.toml', 'scripts/build-pugixml.sh') }}
+        key: windows-pugixml-${{ hashFiles('sources/libraries/data/pugixml.toml', 'scripts/libraries/data/build-pugixml.sh') }}
 
     - name: Fetch pugixml source
       if: steps.pugixml-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/pugixml.toml
+        manifest: sources/libraries/data/pugixml.toml
 
     - name: Setup MSYS2
       if: steps.pugixml-cache.outputs.cache-hit != 'true'
@@ -2535,7 +2535,7 @@ jobs:
     - name: Build pugixml
       if: steps.pugixml-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-pugixml.sh
+      run: bash scripts/libraries/data/build-pugixml.sh
 
     - name: Verify pugixml
       shell: pwsh
@@ -2554,7 +2554,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/pugixml
-        key: windows-pugixml-${{ hashFiles('sources/pugixml.toml', 'scripts/build-pugixml.sh') }}
+        key: windows-pugixml-${{ hashFiles('sources/libraries/data/pugixml.toml', 'scripts/libraries/data/build-pugixml.sh') }}
 
     - name: Upload pugixml
       uses: actions/upload-artifact@v6
@@ -2579,13 +2579,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/tinyxml2
-        key: windows-tinyxml2-${{ hashFiles('sources/tinyxml2.toml', 'scripts/build-tinyxml2.sh') }}
+        key: windows-tinyxml2-${{ hashFiles('sources/libraries/data/tinyxml2.toml', 'scripts/libraries/data/build-tinyxml2.sh') }}
 
     - name: Fetch TinyXML-2 source
       if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/tinyxml2.toml
+        manifest: sources/libraries/data/tinyxml2.toml
 
     - name: Setup MSYS2
       if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
@@ -2602,7 +2602,7 @@ jobs:
     - name: Build TinyXML-2
       if: steps.tinyxml2-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-tinyxml2.sh
+      run: bash scripts/libraries/data/build-tinyxml2.sh
 
     - name: Verify TinyXML-2
       shell: pwsh
@@ -2621,7 +2621,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/tinyxml2
-        key: windows-tinyxml2-${{ hashFiles('sources/tinyxml2.toml', 'scripts/build-tinyxml2.sh') }}
+        key: windows-tinyxml2-${{ hashFiles('sources/libraries/data/tinyxml2.toml', 'scripts/libraries/data/build-tinyxml2.sh') }}
 
     - name: Upload TinyXML-2
       uses: actions/upload-artifact@v6
@@ -2646,13 +2646,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libyaml
-        key: windows-libyaml-${{ hashFiles('sources/libyaml.toml', 'scripts/build-libyaml.sh') }}
+        key: windows-libyaml-${{ hashFiles('sources/libraries/data/libyaml.toml', 'scripts/libraries/data/build-libyaml.sh') }}
 
     - name: Fetch libyaml source
       if: steps.libyaml-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libyaml.toml
+        manifest: sources/libraries/data/libyaml.toml
 
     - name: Setup MSYS2
       if: steps.libyaml-cache.outputs.cache-hit != 'true'
@@ -2669,7 +2669,7 @@ jobs:
     - name: Build libyaml
       if: steps.libyaml-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libyaml.sh
+      run: bash scripts/libraries/data/build-libyaml.sh
 
     - name: Verify libyaml
       shell: pwsh
@@ -2688,7 +2688,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libyaml
-        key: windows-libyaml-${{ hashFiles('sources/libyaml.toml', 'scripts/build-libyaml.sh') }}
+        key: windows-libyaml-${{ hashFiles('sources/libraries/data/libyaml.toml', 'scripts/libraries/data/build-libyaml.sh') }}
 
     - name: Upload libyaml
       uses: actions/upload-artifact@v6
@@ -2713,13 +2713,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/yaml-cpp
-        key: windows-yaml-cpp-${{ hashFiles('sources/yaml-cpp.toml', 'scripts/build-yaml-cpp.sh') }}
+        key: windows-yaml-cpp-${{ hashFiles('sources/libraries/data/yaml-cpp.toml', 'scripts/libraries/data/build-yaml-cpp.sh') }}
 
     - name: Fetch yaml-cpp source
       if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/yaml-cpp.toml
+        manifest: sources/libraries/data/yaml-cpp.toml
 
     - name: Setup MSYS2
       if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
@@ -2736,7 +2736,7 @@ jobs:
     - name: Build yaml-cpp
       if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-yaml-cpp.sh
+      run: bash scripts/libraries/data/build-yaml-cpp.sh
 
     - name: Verify yaml-cpp
       shell: pwsh
@@ -2755,7 +2755,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/yaml-cpp
-        key: windows-yaml-cpp-${{ hashFiles('sources/yaml-cpp.toml', 'scripts/build-yaml-cpp.sh') }}
+        key: windows-yaml-cpp-${{ hashFiles('sources/libraries/data/yaml-cpp.toml', 'scripts/libraries/data/build-yaml-cpp.sh') }}
 
     - name: Upload yaml-cpp
       uses: actions/upload-artifact@v6
@@ -2780,13 +2780,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/tomlplusplus
-        key: windows-tomlplusplus-${{ hashFiles('sources/tomlplusplus.toml', 'scripts/build-tomlplusplus.sh') }}
+        key: windows-tomlplusplus-${{ hashFiles('sources/libraries/data/tomlplusplus.toml', 'scripts/libraries/data/build-tomlplusplus.sh') }}
 
     - name: Fetch toml++ source
       if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/tomlplusplus.toml
+        manifest: sources/libraries/data/tomlplusplus.toml
 
     - name: Setup MSYS2
       if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
@@ -2801,7 +2801,7 @@ jobs:
     - name: Build toml++
       if: steps.tomlplusplus-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-tomlplusplus.sh
+      run: bash scripts/libraries/data/build-tomlplusplus.sh
 
     - name: Verify toml++
       shell: pwsh
@@ -2820,7 +2820,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/tomlplusplus
-        key: windows-tomlplusplus-${{ hashFiles('sources/tomlplusplus.toml', 'scripts/build-tomlplusplus.sh') }}
+        key: windows-tomlplusplus-${{ hashFiles('sources/libraries/data/tomlplusplus.toml', 'scripts/libraries/data/build-tomlplusplus.sh') }}
 
     - name: Upload toml++
       uses: actions/upload-artifact@v6
@@ -2845,13 +2845,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libcsv
-        key: windows-libcsv-${{ hashFiles('sources/libcsv.toml', 'scripts/build-libcsv.sh') }}
+        key: windows-libcsv-${{ hashFiles('sources/libraries/data/libcsv.toml', 'scripts/libraries/data/build-libcsv.sh') }}
 
     - name: Fetch libcsv source
       if: steps.libcsv-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libcsv.toml
+        manifest: sources/libraries/data/libcsv.toml
 
     - name: Setup MSYS2
       if: steps.libcsv-cache.outputs.cache-hit != 'true'
@@ -2869,7 +2869,7 @@ jobs:
     - name: Build libcsv
       if: steps.libcsv-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libcsv.sh
+      run: bash scripts/libraries/data/build-libcsv.sh
 
     - name: Verify libcsv
       shell: pwsh
@@ -2888,7 +2888,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libcsv
-        key: windows-libcsv-${{ hashFiles('sources/libcsv.toml', 'scripts/build-libcsv.sh') }}
+        key: windows-libcsv-${{ hashFiles('sources/libraries/data/libcsv.toml', 'scripts/libraries/data/build-libcsv.sh') }}
 
     - name: Upload libcsv
       uses: actions/upload-artifact@v6
@@ -2913,13 +2913,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/utf8proc
-        key: windows-utf8proc-${{ hashFiles('sources/utf8proc.toml', 'scripts/build-utf8proc.sh') }}
+        key: windows-utf8proc-${{ hashFiles('sources/libraries/text/utf8proc.toml', 'scripts/libraries/text/build-utf8proc.sh') }}
 
     - name: Fetch utf8proc source
       if: steps.utf8proc-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/utf8proc.toml
+        manifest: sources/libraries/text/utf8proc.toml
 
     - name: Setup MSYS2
       if: steps.utf8proc-cache.outputs.cache-hit != 'true'
@@ -2936,7 +2936,7 @@ jobs:
     - name: Build utf8proc
       if: steps.utf8proc-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-utf8proc.sh
+      run: bash scripts/libraries/text/build-utf8proc.sh
 
     - name: Verify utf8proc
       shell: pwsh
@@ -2955,7 +2955,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/utf8proc
-        key: windows-utf8proc-${{ hashFiles('sources/utf8proc.toml', 'scripts/build-utf8proc.sh') }}
+        key: windows-utf8proc-${{ hashFiles('sources/libraries/text/utf8proc.toml', 'scripts/libraries/text/build-utf8proc.sh') }}
 
     - name: Upload utf8proc
       uses: actions/upload-artifact@v6
@@ -2980,13 +2980,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/icu
-        key: windows-icu-${{ hashFiles('sources/icu.toml', 'scripts/build-icu.sh') }}
+        key: windows-icu-${{ hashFiles('sources/libraries/text/icu.toml', 'scripts/libraries/text/build-icu.sh') }}
 
     - name: Fetch ICU source
       if: steps.icu-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/icu.toml
+        manifest: sources/libraries/text/icu.toml
 
     - name: Setup MSYS2
       if: steps.icu-cache.outputs.cache-hit != 'true'
@@ -3002,7 +3002,7 @@ jobs:
     - name: Build ICU
       if: steps.icu-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-icu.sh
+      run: bash scripts/libraries/text/build-icu.sh
 
     - name: Verify ICU
       shell: pwsh
@@ -3021,7 +3021,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/icu
-        key: windows-icu-${{ hashFiles('sources/icu.toml', 'scripts/build-icu.sh') }}
+        key: windows-icu-${{ hashFiles('sources/libraries/text/icu.toml', 'scripts/libraries/text/build-icu.sh') }}
 
     - name: Upload ICU
       uses: actions/upload-artifact@v6
@@ -3045,13 +3045,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/glfw
-        key: windows-glfw-${{ hashFiles('sources/glfw.toml', 'scripts/build-glfw.sh') }}
+        key: windows-glfw-${{ hashFiles('sources/libraries/graphics/glfw.toml', 'scripts/libraries/graphics/build-glfw.sh') }}
 
     - name: Fetch GLFW source
       if: steps.glfw-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/glfw.toml
+        manifest: sources/libraries/graphics/glfw.toml
 
     - name: Setup MSYS2
       if: steps.glfw-cache.outputs.cache-hit != 'true'
@@ -3068,7 +3068,7 @@ jobs:
     - name: Build GLFW
       if: steps.glfw-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-glfw.sh
+      run: bash scripts/libraries/graphics/build-glfw.sh
 
     - name: Verify GLFW
       shell: pwsh
@@ -3087,7 +3087,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/glfw
-        key: windows-glfw-${{ hashFiles('sources/glfw.toml', 'scripts/build-glfw.sh') }}
+        key: windows-glfw-${{ hashFiles('sources/libraries/graphics/glfw.toml', 'scripts/libraries/graphics/build-glfw.sh') }}
 
     - name: Upload GLFW
       uses: actions/upload-artifact@v6
@@ -3112,13 +3112,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/sdl3
-        key: windows-sdl3-${{ hashFiles('sources/sdl3.toml', 'scripts/build-sdl3.sh') }}
+        key: windows-sdl3-${{ hashFiles('sources/libraries/graphics/sdl3.toml', 'scripts/libraries/graphics/build-sdl3.sh') }}
 
     - name: Fetch SDL3 source
       if: steps.sdl3-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/sdl3.toml
+        manifest: sources/libraries/graphics/sdl3.toml
 
     - name: Setup MSYS2
       if: steps.sdl3-cache.outputs.cache-hit != 'true'
@@ -3135,7 +3135,7 @@ jobs:
     - name: Build SDL3
       if: steps.sdl3-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-sdl3.sh
+      run: bash scripts/libraries/graphics/build-sdl3.sh
 
     - name: Verify SDL3
       shell: pwsh
@@ -3154,7 +3154,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/sdl3
-        key: windows-sdl3-${{ hashFiles('sources/sdl3.toml', 'scripts/build-sdl3.sh') }}
+        key: windows-sdl3-${{ hashFiles('sources/libraries/graphics/sdl3.toml', 'scripts/libraries/graphics/build-sdl3.sh') }}
 
     - name: Upload SDL3
       uses: actions/upload-artifact@v6
@@ -3180,13 +3180,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/freetype
-        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'sources/libpng.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh', 'scripts/build-libpng.sh') }}
+        key: windows-freetype-${{ hashFiles('sources/libraries/graphics/freetype.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/image/libpng.toml', 'scripts/libraries/graphics/build-freetype.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/image/build-libpng.sh') }}
 
     - name: Fetch FreeType source
       if: steps.freetype-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/freetype.toml
+        manifest: sources/libraries/graphics/freetype.toml
 
     - name: Download zlib
       if: steps.freetype-cache.outputs.cache-hit != 'true'
@@ -3217,7 +3217,7 @@ jobs:
     - name: Build FreeType
       if: steps.freetype-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-freetype.sh
+      run: bash scripts/libraries/graphics/build-freetype.sh
 
     - name: Verify FreeType
       shell: pwsh
@@ -3236,7 +3236,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/freetype
-        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'sources/libpng.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh', 'scripts/build-libpng.sh') }}
+        key: windows-freetype-${{ hashFiles('sources/libraries/graphics/freetype.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/image/libpng.toml', 'scripts/libraries/graphics/build-freetype.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/image/build-libpng.sh') }}
 
     - name: Upload FreeType
       uses: actions/upload-artifact@v6
@@ -3262,13 +3262,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libpng
-        key: windows-libpng-${{ hashFiles('sources/libpng.toml', 'sources/zlib.toml', 'scripts/build-libpng.sh', 'scripts/build-zlib.sh') }}
+        key: windows-libpng-${{ hashFiles('sources/libraries/image/libpng.toml', 'sources/libraries/compression/zlib.toml', 'scripts/libraries/image/build-libpng.sh', 'scripts/libraries/compression/build-zlib.sh') }}
 
     - name: Fetch libpng source
       if: steps.libpng-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libpng.toml
+        manifest: sources/libraries/image/libpng.toml
 
     - name: Download zlib
       if: steps.libpng-cache.outputs.cache-hit != 'true'
@@ -3292,7 +3292,7 @@ jobs:
     - name: Build libpng
       if: steps.libpng-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libpng.sh
+      run: bash scripts/libraries/image/build-libpng.sh
 
     - name: Verify libpng
       shell: pwsh
@@ -3311,7 +3311,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libpng
-        key: windows-libpng-${{ hashFiles('sources/libpng.toml', 'sources/zlib.toml', 'scripts/build-libpng.sh', 'scripts/build-zlib.sh') }}
+        key: windows-libpng-${{ hashFiles('sources/libraries/image/libpng.toml', 'sources/libraries/compression/zlib.toml', 'scripts/libraries/image/build-libpng.sh', 'scripts/libraries/compression/build-zlib.sh') }}
 
     - name: Upload libpng
       uses: actions/upload-artifact@v6
@@ -3336,13 +3336,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libjpeg-turbo
-        key: windows-libjpeg-turbo-${{ hashFiles('sources/libjpeg-turbo.toml', 'scripts/build-libjpeg-turbo.sh') }}
+        key: windows-libjpeg-turbo-${{ hashFiles('sources/libraries/image/libjpeg-turbo.toml', 'scripts/libraries/image/build-libjpeg-turbo.sh') }}
 
     - name: Fetch libjpeg-turbo source
       if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libjpeg-turbo.toml
+        manifest: sources/libraries/image/libjpeg-turbo.toml
 
     - name: Setup MSYS2
       if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
@@ -3359,7 +3359,7 @@ jobs:
     - name: Build libjpeg-turbo
       if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libjpeg-turbo.sh
+      run: bash scripts/libraries/image/build-libjpeg-turbo.sh
 
     - name: Verify libjpeg-turbo
       shell: pwsh
@@ -3378,7 +3378,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libjpeg-turbo
-        key: windows-libjpeg-turbo-${{ hashFiles('sources/libjpeg-turbo.toml', 'scripts/build-libjpeg-turbo.sh') }}
+        key: windows-libjpeg-turbo-${{ hashFiles('sources/libraries/image/libjpeg-turbo.toml', 'scripts/libraries/image/build-libjpeg-turbo.sh') }}
 
     - name: Upload libjpeg-turbo
       uses: actions/upload-artifact@v6
@@ -3403,13 +3403,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libwebp
-        key: windows-libwebp-${{ hashFiles('sources/libwebp.toml', 'scripts/build-libwebp.sh') }}
+        key: windows-libwebp-${{ hashFiles('sources/libraries/image/libwebp.toml', 'scripts/libraries/image/build-libwebp.sh') }}
 
     - name: Fetch libwebp source
       if: steps.libwebp-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libwebp.toml
+        manifest: sources/libraries/image/libwebp.toml
 
     - name: Setup MSYS2
       if: steps.libwebp-cache.outputs.cache-hit != 'true'
@@ -3426,7 +3426,7 @@ jobs:
     - name: Build libwebp
       if: steps.libwebp-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libwebp.sh
+      run: bash scripts/libraries/image/build-libwebp.sh
 
     - name: Verify libwebp
       shell: pwsh
@@ -3445,7 +3445,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libwebp
-        key: windows-libwebp-${{ hashFiles('sources/libwebp.toml', 'scripts/build-libwebp.sh') }}
+        key: windows-libwebp-${{ hashFiles('sources/libraries/image/libwebp.toml', 'scripts/libraries/image/build-libwebp.sh') }}
 
     - name: Upload libwebp
       uses: actions/upload-artifact@v6
@@ -3470,13 +3470,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/giflib
-        key: windows-giflib-${{ hashFiles('sources/giflib.toml', 'scripts/build-giflib.sh') }}
+        key: windows-giflib-${{ hashFiles('sources/libraries/image/giflib.toml', 'scripts/libraries/image/build-giflib.sh') }}
 
     - name: Fetch giflib source
       if: steps.giflib-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/giflib.toml
+        manifest: sources/libraries/image/giflib.toml
 
     - name: Setup MSYS2
       if: steps.giflib-cache.outputs.cache-hit != 'true'
@@ -3491,7 +3491,7 @@ jobs:
     - name: Build giflib
       if: steps.giflib-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-giflib.sh
+      run: bash scripts/libraries/image/build-giflib.sh
 
     - name: Verify giflib
       shell: pwsh
@@ -3510,7 +3510,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/giflib
-        key: windows-giflib-${{ hashFiles('sources/giflib.toml', 'scripts/build-giflib.sh') }}
+        key: windows-giflib-${{ hashFiles('sources/libraries/image/giflib.toml', 'scripts/libraries/image/build-giflib.sh') }}
 
     - name: Upload giflib
       uses: actions/upload-artifact@v6
@@ -3536,13 +3536,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libtiff
-        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libjpeg-turbo.toml', 'scripts/build-libtiff.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libjpeg-turbo.sh') }}
+        key: windows-libtiff-${{ hashFiles('sources/libraries/image/libtiff.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/image/libjpeg-turbo.toml', 'scripts/libraries/image/build-libtiff.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/image/build-libjpeg-turbo.sh') }}
 
     - name: Fetch libtiff source
       if: steps.libtiff-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libtiff.toml
+        manifest: sources/libraries/image/libtiff.toml
 
     - name: Download zlib
       if: steps.libtiff-cache.outputs.cache-hit != 'true'
@@ -3580,7 +3580,7 @@ jobs:
     - name: Build libtiff
       if: steps.libtiff-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libtiff.sh
+      run: bash scripts/libraries/image/build-libtiff.sh
 
     - name: Verify libtiff
       shell: pwsh
@@ -3599,7 +3599,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libtiff
-        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/libjpeg-turbo.toml', 'scripts/build-libtiff.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-libjpeg-turbo.sh') }}
+        key: windows-libtiff-${{ hashFiles('sources/libraries/image/libtiff.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/image/libjpeg-turbo.toml', 'scripts/libraries/image/build-libtiff.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/image/build-libjpeg-turbo.sh') }}
 
     - name: Upload libtiff
       uses: actions/upload-artifact@v6
@@ -3624,13 +3624,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/openal-soft
-        key: windows-openal-soft-${{ hashFiles('sources/openal-soft.toml', 'scripts/build-openal-soft.sh') }}
+        key: windows-openal-soft-${{ hashFiles('sources/libraries/audio/openal-soft.toml', 'scripts/libraries/audio/build-openal-soft.sh') }}
 
     - name: Fetch OpenAL Soft source
       if: steps.openal-soft-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/openal-soft.toml
+        manifest: sources/libraries/audio/openal-soft.toml
 
     - name: Setup MSYS2
       if: steps.openal-soft-cache.outputs.cache-hit != 'true'
@@ -3647,7 +3647,7 @@ jobs:
     - name: Build OpenAL Soft
       if: steps.openal-soft-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-openal-soft.sh
+      run: bash scripts/libraries/audio/build-openal-soft.sh
 
     - name: Verify OpenAL Soft
       shell: pwsh
@@ -3666,7 +3666,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/openal-soft
-        key: windows-openal-soft-${{ hashFiles('sources/openal-soft.toml', 'scripts/build-openal-soft.sh') }}
+        key: windows-openal-soft-${{ hashFiles('sources/libraries/audio/openal-soft.toml', 'scripts/libraries/audio/build-openal-soft.sh') }}
 
     - name: Upload OpenAL Soft
       uses: actions/upload-artifact@v6
@@ -3691,13 +3691,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/miniaudio
-        key: windows-miniaudio-${{ hashFiles('sources/miniaudio.toml', 'scripts/build-miniaudio.sh') }}
+        key: windows-miniaudio-${{ hashFiles('sources/libraries/audio/miniaudio.toml', 'scripts/libraries/audio/build-miniaudio.sh') }}
 
     - name: Fetch miniaudio source
       if: steps.miniaudio-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/miniaudio.toml
+        manifest: sources/libraries/audio/miniaudio.toml
 
     - name: Setup MSYS2
       if: steps.miniaudio-cache.outputs.cache-hit != 'true'
@@ -3712,7 +3712,7 @@ jobs:
     - name: Build miniaudio
       if: steps.miniaudio-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-miniaudio.sh
+      run: bash scripts/libraries/audio/build-miniaudio.sh
 
     - name: Verify miniaudio
       shell: pwsh
@@ -3731,7 +3731,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/miniaudio
-        key: windows-miniaudio-${{ hashFiles('sources/miniaudio.toml', 'scripts/build-miniaudio.sh') }}
+        key: windows-miniaudio-${{ hashFiles('sources/libraries/audio/miniaudio.toml', 'scripts/libraries/audio/build-miniaudio.sh') }}
 
     - name: Upload miniaudio
       uses: actions/upload-artifact@v6
@@ -3756,13 +3756,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libogg
-        key: windows-libogg-${{ hashFiles('sources/libogg.toml', 'scripts/build-libogg.sh') }}
+        key: windows-libogg-${{ hashFiles('sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libogg.sh') }}
 
     - name: Fetch libogg source
       if: steps.libogg-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libogg.toml
+        manifest: sources/libraries/audio/libogg.toml
 
     - name: Setup MSYS2
       if: steps.libogg-cache.outputs.cache-hit != 'true'
@@ -3779,7 +3779,7 @@ jobs:
     - name: Build libogg
       if: steps.libogg-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libogg.sh
+      run: bash scripts/libraries/audio/build-libogg.sh
 
     - name: Verify libogg
       shell: pwsh
@@ -3798,7 +3798,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libogg
-        key: windows-libogg-${{ hashFiles('sources/libogg.toml', 'scripts/build-libogg.sh') }}
+        key: windows-libogg-${{ hashFiles('sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libogg.sh') }}
 
     - name: Upload libogg
       uses: actions/upload-artifact@v6
@@ -3824,13 +3824,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libvorbis
-        key: windows-libvorbis-${{ hashFiles('sources/libvorbis.toml', 'sources/libogg.toml', 'scripts/build-libvorbis.sh', 'scripts/build-libogg.sh') }}
+        key: windows-libvorbis-${{ hashFiles('sources/libraries/audio/libvorbis.toml', 'sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libvorbis.sh', 'scripts/libraries/audio/build-libogg.sh') }}
 
     - name: Fetch libvorbis source
       if: steps.libvorbis-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libvorbis.toml
+        manifest: sources/libraries/audio/libvorbis.toml
 
     - name: Download libogg
       if: steps.libvorbis-cache.outputs.cache-hit != 'true'
@@ -3854,7 +3854,7 @@ jobs:
     - name: Build libvorbis
       if: steps.libvorbis-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libvorbis.sh
+      run: bash scripts/libraries/audio/build-libvorbis.sh
 
     - name: Verify libvorbis
       shell: pwsh
@@ -3873,7 +3873,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libvorbis
-        key: windows-libvorbis-${{ hashFiles('sources/libvorbis.toml', 'sources/libogg.toml', 'scripts/build-libvorbis.sh', 'scripts/build-libogg.sh') }}
+        key: windows-libvorbis-${{ hashFiles('sources/libraries/audio/libvorbis.toml', 'sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libvorbis.sh', 'scripts/libraries/audio/build-libogg.sh') }}
 
     - name: Upload libvorbis
       uses: actions/upload-artifact@v6
@@ -3898,13 +3898,13 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libopus
-        key: windows-libopus-${{ hashFiles('sources/libopus.toml', 'scripts/build-libopus.sh') }}
+        key: windows-libopus-${{ hashFiles('sources/libraries/audio/libopus.toml', 'scripts/libraries/audio/build-libopus.sh') }}
 
     - name: Fetch libopus source
       if: steps.libopus-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
-        manifest: sources/libopus.toml
+        manifest: sources/libraries/audio/libopus.toml
 
     - name: Setup MSYS2
       if: steps.libopus-cache.outputs.cache-hit != 'true'
@@ -3921,7 +3921,7 @@ jobs:
     - name: Build libopus
       if: steps.libopus-cache.outputs.cache-hit != 'true'
       shell: msys2 {0}
-      run: bash scripts/build-libopus.sh
+      run: bash scripts/libraries/audio/build-libopus.sh
 
     - name: Verify libopus
       shell: pwsh
@@ -3940,7 +3940,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libopus
-        key: windows-libopus-${{ hashFiles('sources/libopus.toml', 'scripts/build-libopus.sh') }}
+        key: windows-libopus-${{ hashFiles('sources/libraries/audio/libopus.toml', 'scripts/libraries/audio/build-libopus.sh') }}
 
     - name: Upload libopus
       uses: actions/upload-artifact@v6
