@@ -22,21 +22,7 @@ cd "$build"
 
 jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
-make -j"$jobs" -C "$build/stubdata"
-make -j"$jobs" -C "$build/common"
-make -j"$jobs" -C "$build/i18n"
-make -j"$jobs" -C "$build/io"
-make -j"$jobs" -C "$build/tools/toolutil"
-
-cp "$build/stubdata/libsicudt.a" "$build/stubdata/libicudt.a"
-cp "$build/lib/libsicuuc.a" "$build/lib/libicuuc.a"
-cp "$build/lib/libsicuin.a" "$build/lib/libicuin.a"
-cp "$build/lib/libsicutu.a" "$build/lib/libicutu.a"
-
-test -f "$build/stubdata/libicudt.a"
-test -f "$build/lib/libicuuc.a"
-test -f "$build/lib/libicuin.a"
-test -f "$build/lib/libicutu.a"
+mkdir -p "$build/lib" "$build/stubdata"
 
 make -j"$jobs"
 make install
