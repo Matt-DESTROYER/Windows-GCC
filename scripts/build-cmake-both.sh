@@ -25,7 +25,6 @@ for kind in static shared; do
 		-DCMAKE_INSTALL_BINDIR=bin \
 		-DCMAKE_INSTALL_LIBDIR=lib \
 		-DBUILD_SHARED_LIBS="$shared" \
-		-DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
 		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 		"$@"
 
