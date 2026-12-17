@@ -295,9 +295,10 @@ def fetch_archive(source: dict, destination: Path) -> None:
                 f"{name}: archive extraction failed: {error}"
             ) from error
 
-        # GCC's infrastructure archives contain one top-level directory
-        # whose name matches the directory specified in the manifest.
-        source_directory = extracted / source["directory"]
+        source_directory = (
+            extracted if source["directory"] == "."
+            else extracted / source["directory"]
+        )
 
         if not source_directory.is_dir():
             raise FetchError(
@@ -321,7 +322,10 @@ def fetch_archive(source: dict, destination: Path) -> None:
 
 
 def fetch_source(source: dict) -> None:
-    destination = SOURCE_ROOT / source["directory"]
+    directory = source["directory"]
+    destination = SOURCE_ROOT / (
+        source["name"] if directory == "." else directory
+    )
 
     if "url" in source:
         if destination.exists():
