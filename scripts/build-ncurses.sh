@@ -39,11 +39,3 @@ fi
 
 make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make install
-
-if [[ ! -f "$prefix/lib/libncursesw.a" ]]; then
-	echo "Missing static ncurses library: $prefix/lib/libncursesw.a" >&2
-	exit 1
-fi
-
-echo "ncurses installed successfully."
-find "$prefix" -type f

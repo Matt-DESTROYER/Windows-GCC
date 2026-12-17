@@ -9,5 +9,3 @@ rm -rf "$prefix"
 mkdir -p "$prefix/include"
 cp -a "$src/include/rapidjson" "$prefix/include/"
 cp "$src/license.txt" "$prefix/" 2>/dev/null || cp "$src/license" "$prefix/" 2>/dev/null || true
-
-echo "RapidJSON headers installed successfully."

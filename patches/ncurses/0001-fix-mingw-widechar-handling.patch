@@ -17,4 +17,3 @@ diff --git a/ncurses/widechar/widechars.c b/ncurses/widechar/widechars.c
  /*
   * MinGW has wide-character functions, but they do not work correctly.
  */
- 

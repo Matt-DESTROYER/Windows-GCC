@@ -6,10 +6,13 @@ src="$root/work/sources/icu/icu4c/source"
 build="$root/build/dependencies/icu"
 prefix="$root/build/dependencies/install/icu"
 
-sed -i \
-	-e "s/2022'02/202202/g" \
-	-e "s/2021'10/202110/g" \
-	"$src/common/unicode/utfiterator.h"
+patch_file="$root/patches/icu/0001-fix-feature-test-macro-values.patch"
+
+if patch --dry-run --silent --reverse -p1 -d "$root/work/sources/icu" -i "$patch_file"; then
+	echo "ICU compatibility patch already applied."
+else
+	patch --batch --forward -p1 -d "$root/work/sources/icu" -i "$patch_file"
+fi
 
 mkdir -p "$build"
 rm -rf "$prefix"
@@ -22,5 +25,3 @@ cd "$build"
 
 make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make install
-
-echo "ICU installed successfully."
