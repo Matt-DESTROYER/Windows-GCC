@@ -3,5 +3,5 @@ version = 1
 [[source]]
 name = "binutils"
 repository = "https://sourceware.org/git/binutils-gdb.git"
-ref = "binutils-2_47"
+ref = "gdb-18.1-release"
 directory = "binutils-gdb"
