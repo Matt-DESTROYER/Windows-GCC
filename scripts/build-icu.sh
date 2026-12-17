@@ -20,5 +20,18 @@ cd "$build"
 "$src/runConfigureICU" MinGW --prefix="$prefix" --enable-static --disable-shared \
 	--disable-tests --disable-samples --disable-extras
 
-make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
+
+make -j"$jobs" -C "$build/stubdata"
+make -j"$jobs" -C "$build/common"
+make -j"$jobs" -C "$build/i18n"
+make -j"$jobs" -C "$build/io"
+make -j"$jobs" -C "$build/tools/toolutil"
+
+ln -sf libsicudt.a "$build/stubdata/libicudt.a"
+ln -sf libsicuuc.a "$build/lib/libicuuc.a"
+ln -sf libsicuin.a "$build/lib/libicuin.a"
+ln -sf libsicutu.a "$build/lib/libicutu.a"
+
+make -j"$jobs"
 make install
