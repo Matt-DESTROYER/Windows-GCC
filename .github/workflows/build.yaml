@@ -2140,10 +2140,10 @@ jobs:
     - name: Verify cJSON
       shell: pwsh
       run: |
-        $prefix = "./build/dependencies/install/cjson"
-
-        if (!(Test-Path "$prefix/include/cJSON.h" -PathType Leaf)) {
-            throw "Missing cJSON.h"
+        $prefix = "./build/dependencies/install/cJSON"
+        
+        if (!(Test-Path "$prefix/include/cjson/cJSON.h" -PathType Leaf)) {
+          throw "Missing cJSON.h"
         }
 
         Write-Host "cJSON installation verified."
