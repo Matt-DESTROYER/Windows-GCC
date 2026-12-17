@@ -214,7 +214,7 @@ def verify_existing(source: dict, destination: Path) -> None:
 
 def verify_archive_existing(source: dict, destination: Path) -> None:
     name = source["name"]
-    marker = destination.parent / f".{destination.name}.windows-gcc-source"
+    marker = destination.parent / f".{destination.name}.windows-devkit-source"
 
     algorithm = "sha256" if "sha256" in source else "sha512"
     expected = f"{source['url']}\n{algorithm}:{source[algorithm].lower()}\n"
@@ -243,7 +243,7 @@ def verify_archive_existing(source: dict, destination: Path) -> None:
 
 def fetch_archive(source: dict, destination: Path) -> None:
     name = source["name"]
-    marker = destination.parent / f".{destination.name}.windows-gcc-source"
+    marker = destination.parent / f".{destination.name}.windows-devkit-source"
 
     print(f"[fetch] {name} ({source['url']})")
 
@@ -372,7 +372,7 @@ def fetch_source(source: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Fetch pinned Windows-GCC source repositories."
+        description="Fetch pinned windows-devkit source repositories."
     )
 
     parser.add_argument(
