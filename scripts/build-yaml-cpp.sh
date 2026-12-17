@@ -12,6 +12,13 @@ rm -rf "$prefix"
 
 jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
+patch_file="$root/patches/yaml-cpp/0001-fix-missing-cstdint-include.patch"
+
+if patch --dry-run --silent --reverse -p1 -d "$src" -i "$patch_file"; then
+	echo "yaml-cpp compatibility patch already applied."
+else
+	patch --batch --forward -p1 -d "$src" -i "$patch_file"
+fi
  
 for kind in shared static; do
 	if [[ "$kind" == "shared" ]]; then
