@@ -3297,16 +3297,16 @@ jobs:
     - name: Verify libpng
       shell: pwsh
       run: |
-      $prefix = "./build/dependencies/install/libpng"
-      
-      $header = @(
-        "$prefix/include/png.h",
-        "$prefix/include/libpng16/png.h"
-      ) | Where-Object { Test-Path $_ -PathType Leaf } | Select-Object -First 1
-      
-      if (-not $header) {
-        throw "Missing png.h (checked include/ and include/libpng16/)"
-      }
+        $prefix = "./build/dependencies/install/libpng"
+
+        $header = @(
+          "$prefix/include/png.h",
+          "$prefix/include/libpng16/png.h"
+        ) | Where-Object { Test-Path $_ -PathType Leaf } | Select-Object -First 1
+
+        if (-not $header) {
+          throw "Missing png.h (checked include/ and include/libpng16/)"
+        }
 
     - name: Save libpng cache
       if: steps.libpng-cache.outputs.cache-hit != 'true'
