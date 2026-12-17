@@ -3030,3 +3030,893 @@ jobs:
         path: build/dependencies/install/icu/
         if-no-files-found: error
         retention-days: 1
+  # ---------------------------------------------------------------------------
+  # GLFW
+  # ---------------------------------------------------------------------------
+
+  glfw:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore GLFW cache
+      id: glfw-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/glfw
+        key: windows-glfw-${{ hashFiles('sources/glfw.toml', 'scripts/build-glfw.sh') }}
+
+    - name: Fetch GLFW source
+      if: steps.glfw-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/glfw.toml
+
+    - name: Setup MSYS2
+      if: steps.glfw-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build GLFW
+      if: steps.glfw-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-glfw.sh
+
+    - name: Verify GLFW
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/glfw"
+
+        if (!(Test-Path "$prefix/include/GLFW/glfw3.h" -PathType Leaf)) {
+            throw "Missing GLFW/glfw3.h"
+        }
+
+        Write-Host "GLFW installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save GLFW cache
+      if: steps.glfw-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/glfw
+        key: windows-glfw-${{ hashFiles('sources/glfw.toml', 'scripts/build-glfw.sh') }}
+
+    - name: Upload GLFW
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-glfw
+        path: build/dependencies/install/glfw/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # SDL3
+  # ---------------------------------------------------------------------------
+
+  sdl3:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore SDL3 cache
+      id: sdl3-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/sdl3
+        key: windows-sdl3-${{ hashFiles('sources/sdl3.toml', 'scripts/build-sdl3.sh') }}
+
+    - name: Fetch SDL3 source
+      if: steps.sdl3-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/sdl3.toml
+
+    - name: Setup MSYS2
+      if: steps.sdl3-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build SDL3
+      if: steps.sdl3-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-sdl3.sh
+
+    - name: Verify SDL3
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/sdl3"
+
+        if (!(Test-Path "$prefix/include/SDL3/SDL.h" -PathType Leaf)) {
+            throw "Missing SDL3/SDL.h"
+        }
+
+        Write-Host "SDL3 installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save SDL3 cache
+      if: steps.sdl3-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/sdl3
+        key: windows-sdl3-${{ hashFiles('sources/sdl3.toml', 'scripts/build-sdl3.sh') }}
+
+    - name: Upload SDL3
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-sdl3
+        path: build/dependencies/install/sdl3/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # FreeType
+  # ---------------------------------------------------------------------------
+
+  freetype:
+    needs: [zlib]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore FreeType cache
+      id: freetype-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/freetype
+        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh') }}
+
+    - name: Fetch FreeType source
+      if: steps.freetype-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/freetype.toml
+
+    - name: Download zlib
+      if: steps.freetype-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-zlib
+        path: build/dependencies/install/zlib/
+
+    - name: Setup MSYS2
+      if: steps.freetype-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build FreeType
+      if: steps.freetype-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-freetype.sh
+
+    - name: Verify FreeType
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/freetype"
+
+        if (!(Test-Path "$prefix/include/freetype2/ft2build.h" -PathType Leaf)) {
+            throw "Missing freetype2/ft2build.h"
+        }
+
+        Write-Host "FreeType installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save FreeType cache
+      if: steps.freetype-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/freetype
+        key: windows-freetype-${{ hashFiles('sources/freetype.toml', 'sources/zlib.toml', 'scripts/build-freetype.sh', 'scripts/build-zlib.sh') }}
+
+    - name: Upload FreeType
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-freetype
+        path: build/dependencies/install/freetype/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libpng
+  # ---------------------------------------------------------------------------
+
+  libpng:
+    needs: [zlib]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libpng cache
+      id: libpng-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libpng
+        key: windows-libpng-${{ hashFiles('sources/libpng.toml', 'sources/zlib.toml', 'scripts/build-libpng.sh', 'scripts/build-zlib.sh') }}
+
+    - name: Fetch libpng source
+      if: steps.libpng-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libpng.toml
+
+    - name: Download zlib
+      if: steps.libpng-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-zlib
+        path: build/dependencies/install/zlib/
+
+    - name: Setup MSYS2
+      if: steps.libpng-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libpng
+      if: steps.libpng-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libpng.sh
+
+    - name: Verify libpng
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libpng"
+
+        if (!(Test-Path "$prefix/include/png.h" -PathType Leaf)) {
+            throw "Missing png.h"
+        }
+
+        Write-Host "libpng installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libpng cache
+      if: steps.libpng-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libpng
+        key: windows-libpng-${{ hashFiles('sources/libpng.toml', 'sources/zlib.toml', 'scripts/build-libpng.sh', 'scripts/build-zlib.sh') }}
+
+    - name: Upload libpng
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libpng
+        path: build/dependencies/install/libpng/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libjpeg-turbo
+  # ---------------------------------------------------------------------------
+
+  libjpeg-turbo:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libjpeg-turbo cache
+      id: libjpeg-turbo-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libjpeg-turbo
+        key: windows-libjpeg-turbo-${{ hashFiles('sources/libjpeg-turbo.toml', 'scripts/build-libjpeg-turbo.sh') }}
+
+    - name: Fetch libjpeg-turbo source
+      if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libjpeg-turbo.toml
+
+    - name: Setup MSYS2
+      if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libjpeg-turbo
+      if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libjpeg-turbo.sh
+
+    - name: Verify libjpeg-turbo
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libjpeg-turbo"
+
+        if (!(Test-Path "$prefix/include/jpeglib.h" -PathType Leaf)) {
+            throw "Missing jpeglib.h"
+        }
+
+        Write-Host "libjpeg-turbo installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libjpeg-turbo cache
+      if: steps.libjpeg-turbo-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libjpeg-turbo
+        key: windows-libjpeg-turbo-${{ hashFiles('sources/libjpeg-turbo.toml', 'scripts/build-libjpeg-turbo.sh') }}
+
+    - name: Upload libjpeg-turbo
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libjpeg-turbo
+        path: build/dependencies/install/libjpeg-turbo/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libwebp
+  # ---------------------------------------------------------------------------
+
+  libwebp:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libwebp cache
+      id: libwebp-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libwebp
+        key: windows-libwebp-${{ hashFiles('sources/libwebp.toml', 'scripts/build-libwebp.sh') }}
+
+    - name: Fetch libwebp source
+      if: steps.libwebp-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libwebp.toml
+
+    - name: Setup MSYS2
+      if: steps.libwebp-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libwebp
+      if: steps.libwebp-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libwebp.sh
+
+    - name: Verify libwebp
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libwebp"
+
+        if (!(Test-Path "$prefix/include/webp/decode.h" -PathType Leaf)) {
+            throw "Missing webp/decode.h"
+        }
+
+        Write-Host "libwebp installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libwebp cache
+      if: steps.libwebp-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libwebp
+        key: windows-libwebp-${{ hashFiles('sources/libwebp.toml', 'scripts/build-libwebp.sh') }}
+
+    - name: Upload libwebp
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libwebp
+        path: build/dependencies/install/libwebp/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # giflib
+  # ---------------------------------------------------------------------------
+
+  giflib:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore giflib cache
+      id: giflib-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/giflib
+        key: windows-giflib-${{ hashFiles('sources/giflib.toml', 'scripts/build-giflib.sh') }}
+
+    - name: Fetch giflib source
+      if: steps.giflib-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/giflib.toml
+
+    - name: Setup MSYS2
+      if: steps.giflib-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build giflib
+      if: steps.giflib-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-giflib.sh
+
+    - name: Verify giflib
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/giflib"
+
+        if (!(Test-Path "$prefix/include/gif_lib.h" -PathType Leaf)) {
+            throw "Missing gif_lib.h"
+        }
+
+        Write-Host "giflib installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save giflib cache
+      if: steps.giflib-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/giflib
+        key: windows-giflib-${{ hashFiles('sources/giflib.toml', 'scripts/build-giflib.sh') }}
+
+    - name: Upload giflib
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-giflib
+        path: build/dependencies/install/giflib/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libtiff
+  # ---------------------------------------------------------------------------
+
+  libtiff:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libtiff cache
+      id: libtiff-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libtiff
+        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'scripts/build-libtiff.sh') }}
+
+    - name: Fetch libtiff source
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libtiff.toml
+
+    - name: Setup MSYS2
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libtiff
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libtiff.sh
+
+    - name: Verify libtiff
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libtiff"
+
+        if (!(Test-Path "$prefix/include/tiffio.h" -PathType Leaf)) {
+            throw "Missing tiffio.h"
+        }
+
+        Write-Host "libtiff installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libtiff cache
+      if: steps.libtiff-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libtiff
+        key: windows-libtiff-${{ hashFiles('sources/libtiff.toml', 'scripts/build-libtiff.sh') }}
+
+    - name: Upload libtiff
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libtiff
+        path: build/dependencies/install/libtiff/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # OpenAL Soft
+  # ---------------------------------------------------------------------------
+
+  openal-soft:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore OpenAL Soft cache
+      id: openal-soft-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/openal-soft
+        key: windows-openal-soft-${{ hashFiles('sources/openal-soft.toml', 'scripts/build-openal-soft.sh') }}
+
+    - name: Fetch OpenAL Soft source
+      if: steps.openal-soft-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/openal-soft.toml
+
+    - name: Setup MSYS2
+      if: steps.openal-soft-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build OpenAL Soft
+      if: steps.openal-soft-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-openal-soft.sh
+
+    - name: Verify OpenAL Soft
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/openal-soft"
+
+        if (!(Test-Path "$prefix/include/AL/al.h" -PathType Leaf)) {
+            throw "Missing AL/al.h"
+        }
+
+        Write-Host "OpenAL Soft installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save OpenAL Soft cache
+      if: steps.openal-soft-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/openal-soft
+        key: windows-openal-soft-${{ hashFiles('sources/openal-soft.toml', 'scripts/build-openal-soft.sh') }}
+
+    - name: Upload OpenAL Soft
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-openal-soft
+        path: build/dependencies/install/openal-soft/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # miniaudio
+  # ---------------------------------------------------------------------------
+
+  miniaudio:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore miniaudio cache
+      id: miniaudio-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/miniaudio
+        key: windows-miniaudio-${{ hashFiles('sources/miniaudio.toml', 'scripts/build-miniaudio.sh') }}
+
+    - name: Fetch miniaudio source
+      if: steps.miniaudio-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/miniaudio.toml
+
+    - name: Setup MSYS2
+      if: steps.miniaudio-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+
+    - name: Build miniaudio
+      if: steps.miniaudio-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-miniaudio.sh
+
+    - name: Verify miniaudio
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/miniaudio"
+
+        if (!(Test-Path "$prefix/include/miniaudio.h" -PathType Leaf)) {
+            throw "Missing miniaudio.h"
+        }
+
+        Write-Host "miniaudio installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save miniaudio cache
+      if: steps.miniaudio-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/miniaudio
+        key: windows-miniaudio-${{ hashFiles('sources/miniaudio.toml', 'scripts/build-miniaudio.sh') }}
+
+    - name: Upload miniaudio
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-miniaudio
+        path: build/dependencies/install/miniaudio/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libogg
+  # ---------------------------------------------------------------------------
+
+  libogg:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libogg cache
+      id: libogg-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libogg
+        key: windows-libogg-${{ hashFiles('sources/libogg.toml', 'scripts/build-libogg.sh') }}
+
+    - name: Fetch libogg source
+      if: steps.libogg-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libogg.toml
+
+    - name: Setup MSYS2
+      if: steps.libogg-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libogg
+      if: steps.libogg-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libogg.sh
+
+    - name: Verify libogg
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libogg"
+
+        if (!(Test-Path "$prefix/include/ogg/ogg.h" -PathType Leaf)) {
+            throw "Missing ogg/ogg.h"
+        }
+
+        Write-Host "libogg installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libogg cache
+      if: steps.libogg-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libogg
+        key: windows-libogg-${{ hashFiles('sources/libogg.toml', 'scripts/build-libogg.sh') }}
+
+    - name: Upload libogg
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libogg
+        path: build/dependencies/install/libogg/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libvorbis
+  # ---------------------------------------------------------------------------
+
+  libvorbis:
+    needs: [libogg]
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libvorbis cache
+      id: libvorbis-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libvorbis
+        key: windows-libvorbis-${{ hashFiles('sources/libvorbis.toml', 'sources/libogg.toml', 'scripts/build-libvorbis.sh', 'scripts/build-libogg.sh') }}
+
+    - name: Fetch libvorbis source
+      if: steps.libvorbis-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libvorbis.toml
+
+    - name: Download libogg
+      if: steps.libvorbis-cache.outputs.cache-hit != 'true'
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-devkit-libogg
+        path: build/dependencies/install/libogg/
+
+    - name: Setup MSYS2
+      if: steps.libvorbis-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libvorbis
+      if: steps.libvorbis-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libvorbis.sh
+
+    - name: Verify libvorbis
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libvorbis"
+
+        if (!(Test-Path "$prefix/include/vorbis/vorbisenc.h" -PathType Leaf)) {
+            throw "Missing vorbis/vorbisenc.h"
+        }
+
+        Write-Host "libvorbis installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libvorbis cache
+      if: steps.libvorbis-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libvorbis
+        key: windows-libvorbis-${{ hashFiles('sources/libvorbis.toml', 'sources/libogg.toml', 'scripts/build-libvorbis.sh', 'scripts/build-libogg.sh') }}
+
+    - name: Upload libvorbis
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libvorbis
+        path: build/dependencies/install/libvorbis/
+        if-no-files-found: error
+        retention-days: 1
+
+  # ---------------------------------------------------------------------------
+  # libopus
+  # ---------------------------------------------------------------------------
+
+  libopus:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Restore libopus cache
+      id: libopus-cache
+      uses: actions/cache/restore@v6
+      with:
+        path: build/dependencies/install/libopus
+        key: windows-libopus-${{ hashFiles('sources/libopus.toml', 'scripts/build-libopus.sh') }}
+
+    - name: Fetch libopus source
+      if: steps.libopus-cache.outputs.cache-hit != 'true'
+      uses: ./.github/actions/fetch-source
+      with:
+        manifest: sources/libopus.toml
+
+    - name: Setup MSYS2
+      if: steps.libopus-cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        update: true
+        install: >-
+          base-devel
+          mingw-w64-ucrt-x86_64-toolchain
+          mingw-w64-ucrt-x86_64-cmake
+          mingw-w64-ucrt-x86_64-ninja
+
+    - name: Build libopus
+      if: steps.libopus-cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/build-libopus.sh
+
+    - name: Verify libopus
+      shell: pwsh
+      run: |
+        $prefix = "./build/dependencies/install/libopus"
+
+        if (!(Test-Path "$prefix/include/opus/opus.h" -PathType Leaf)) {
+            throw "Missing opus/opus.h"
+        }
+
+        Write-Host "libopus installation verified."
+        Get-ChildItem -Recurse $prefix | Select-Object FullName
+
+    - name: Save libopus cache
+      if: steps.libopus-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: build/dependencies/install/libopus
+        key: windows-libopus-${{ hashFiles('sources/libopus.toml', 'scripts/build-libopus.sh') }}
+
+    - name: Upload libopus
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-devkit-libopus
+        path: build/dependencies/install/libopus/
+        if-no-files-found: error
+        retention-days: 1
