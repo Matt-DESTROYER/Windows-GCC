@@ -24,5 +24,22 @@ jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
 mkdir -p "$build/lib" "$build/stubdata"
 
+# build the libraries first
+make -j"$jobs" -C "$build/stubdata"
+make -j"$jobs" -C "$build/common"
+make -j"$jobs" -C "$build/i18n"
+make -j"$jobs" -C "$build/io"
+make -j"$jobs" -C "$build/tools/toolutil"
+
+# the tools link with unprefixed names, so provide them
+for pair in "stubdata/libsicudt.a:stubdata/libicudt.a" \
+            "lib/libsicuuc.a:lib/libicuuc.a" \
+            "lib/libsicuin.a:lib/libicuin.a" \
+            "lib/libsicutu.a:lib/libicutu.a"; do
+  src="$build/${pair%%:*}"
+  dst="$build/${pair##*:}"
+  cp "$src" "$dst"
+done
+
 make -j"$jobs"
 make install
