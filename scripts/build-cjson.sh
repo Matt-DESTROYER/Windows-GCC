@@ -27,7 +27,8 @@ for kind in shared static; do
 		-DCMAKE_INSTALL_BINDIR=bin \
 		-DCMAKE_INSTALL_LIBDIR=lib \
 		-DBUILD_SHARED_LIBS="$shared" \
-		-DBUILD_SHARED_AND_STATIC_LIBS=ON -DBUILD_TESTING=OFF
+		-DBUILD_SHARED_AND_STATIC_LIBS=ON \
+		-DENABLE_CJSON_TEST=OFF
 
 	cmake --build "$build/$kind" --parallel "$jobs"
 	cmake --install "$build/$kind"
