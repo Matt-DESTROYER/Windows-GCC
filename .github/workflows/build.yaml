@@ -389,7 +389,7 @@ jobs:
         path: build/install/gdb
         key: windows-gdb-${{ hashFiles('sources/gdb.toml', 'sources/gmp.toml', 'sources/mpfr.toml', 'sources/zlib.toml', 'sources/zstd.toml', 'sources/ncurses.toml', 'scripts/build-gdb.sh', 'scripts/build-gmp.sh', 'scripts/build-mpfr.sh', 'scripts/build-zlib.sh', 'scripts/build-zstd.sh', 'scripts/build-ncurses.sh', 'scripts/build-xxhash.sh') }}
 
-    - name: Fetch Binutils-GDB source
+    - name: Fetch GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
       uses: ./.github/actions/fetch-source
       with:
