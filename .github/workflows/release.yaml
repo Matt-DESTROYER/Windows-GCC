@@ -230,7 +230,11 @@ jobs:
             }
           }
 
-          $license = "$source/LICENSE"
+          $license = if ($library -eq "xz") {
+            "$source/COPYING"
+          } else {
+           "$source/LICENSE"
+          }
 
           if (Test-Path $license) {
             $destination = "./dist/share/licenses/$library"
@@ -238,8 +242,6 @@ jobs:
             Copy-Item $license "$destination/LICENSE"
           }
         }
-
-        cp "$src/COPYING" "$prefix/LICENSE"
 
     - name: Verify distribution
       shell: pwsh
