@@ -3,5 +3,5 @@ version = 1
 [[source]]
 name = "libyaml"
 repository = "https://github.com/yaml/libyaml.git"
-ref = "0.2.5"
+ref = "0.2.7"
 directory = "libyaml"
