@@ -48,7 +48,7 @@ jobs:
     - name: Download binutils
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-binutils
+        name: windows-devkit-binutils
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -57,7 +57,7 @@ jobs:
     - name: Download Make
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-make
+        name: windows-devkit-make
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -66,7 +66,7 @@ jobs:
     - name: Download GDB
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-gdb
+        name: windows-devkit-gdb
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -75,7 +75,7 @@ jobs:
     - name: Download zlib
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zlib
+        name: windows-devkit-zlib
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -84,7 +84,7 @@ jobs:
     - name: Download zstd
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-zstd
+        name: windows-devkit-zstd
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -93,7 +93,7 @@ jobs:
     - name: Download MinGW-w64 headers
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mingw-headers
+        name: windows-devkit-mingw-headers
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -102,7 +102,7 @@ jobs:
     - name: Download MinGW-w64 CRT
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-mingw-crt
+        name: windows-devkit-mingw-crt
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -111,7 +111,7 @@ jobs:
     - name: Download GCC
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-installed
+        name: windows-devkit-installed
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -127,7 +127,7 @@ jobs:
     - name: Download CMake
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-cmake
+        name: windows-devkit-cmake
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -136,7 +136,7 @@ jobs:
     - name: Download Ninja
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-ninja
+        name: windows-devkit-ninja
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -145,7 +145,7 @@ jobs:
     - name: Download pkgconf
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-pkgconf
+        name: windows-devkit-pkgconf
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -154,7 +154,7 @@ jobs:
     - name: Download bzip2
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-bzip2
+        name: windows-devkit-bzip2
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -163,7 +163,7 @@ jobs:
     - name: Download XZ
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-xz
+        name: windows-devkit-xz
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -172,7 +172,7 @@ jobs:
     - name: Download LZ4
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-lz4
+        name: windows-devkit-lz4
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -181,7 +181,7 @@ jobs:
     - name: Download xxHash
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-xxhash
+        name: windows-devkit-xxhash
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -190,7 +190,7 @@ jobs:
     - name: Download libdeflate
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-libdeflate
+        name: windows-devkit-libdeflate
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -199,7 +199,7 @@ jobs:
     - name: Download uthash
       uses: actions/download-artifact@v8
       with:
-        name: windows-gcc-uthash
+        name: windows-devkit-uthash
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
@@ -321,7 +321,7 @@ jobs:
         VERSION: ${{ github.event.workflow_run.head_branch }}
       run: |
         $version = $env:VERSION
-        $archive = "Windows-GCC-$version-x86_64.zip"
+        $archive = "windows-devkit-$version-x86_64.zip"
 
         Compress-Archive `
           -Path "./dist/*" `
@@ -336,8 +336,8 @@ jobs:
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ github.event.workflow_run.head_branch }}
-        name: Windows-GCC ${{ github.event.workflow_run.head_branch }}
+        name: windows-devkit ${{ github.event.workflow_run.head_branch }}
         files: |
-          Windows-GCC-${{ github.event.workflow_run.head_branch }}-x86_64.zip
-          Windows-GCC-${{ github.event.workflow_run.head_branch }}-x86_64.zip.sha256
+          windows-devkit-${{ github.event.workflow_run.head_branch }}-x86_64.zip
+          windows-devkit-${{ github.event.workflow_run.head_branch }}-x86_64.zip.sha256
         generate_release_notes: true
