@@ -8,11 +8,8 @@ prefix="$root/build/dependencies/install/icu"
 
 patch_file="$root/patches/icu/0001-fix-feature-test-macro-values.patch"
 
-if patch --dry-run --silent --reverse -p1 -d "$root/work/sources/icu" -i "$patch_file"; then
-	echo "ICU compatibility patch already applied."
-else
-	patch --batch --forward -p1 -d "$root/work/sources/icu" -i "$patch_file"
-fi
+sed -i "s/2022'02/202202/g; s/2021'10/202110/g" \
+	"$src/common/unicode/utfiterator.h"
 
 mkdir -p "$build"
 rm -rf "$prefix"
