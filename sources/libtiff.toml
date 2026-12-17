@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libtiff"
+repository = "https://gitlab.com/libtiff/libtiff.git"
+ref = "v4.7.2"
+directory = "libtiff"

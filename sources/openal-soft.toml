@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "openal-soft"
+repository = "https://github.com/kcat/openal-soft.git"
+ref = "1.25.2"
+directory = "openal-soft"

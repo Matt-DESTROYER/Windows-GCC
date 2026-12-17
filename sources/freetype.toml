@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "freetype"
+repository = "https://github.com/freetype/freetype.git"
+ref = "VER-2-15-0"
+directory = "freetype"

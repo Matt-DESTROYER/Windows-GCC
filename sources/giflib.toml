@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "giflib"
+repository = "https://git.code.sf.net/p/giflib/code"
+ref = "giflib-6.1.3"
+directory = "giflib"

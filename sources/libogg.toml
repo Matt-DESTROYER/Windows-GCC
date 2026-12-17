@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libogg"
+repository = "https://github.com/xiph/ogg.git"
+ref = "v1.3.6"
+directory = "ogg"

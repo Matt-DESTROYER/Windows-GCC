@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libvorbis"
+repository = "https://github.com/xiph/vorbis.git"
+ref = "v1.3.7"
+directory = "vorbis"

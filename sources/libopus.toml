@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libopus"
+repository = "https://github.com/xiph/opus.git"
+ref = "v1.5.2"
+directory = "opus"

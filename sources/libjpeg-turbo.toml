@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libjpeg-turbo"
+repository = "https://github.com/libjpeg-turbo/libjpeg-turbo.git"
+ref = "3.2.1"
+directory = "libjpeg-turbo"

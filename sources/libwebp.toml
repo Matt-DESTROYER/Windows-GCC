@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "libwebp"
+repository = "https://github.com/webmproject/libwebp.git"
+ref = "v1.6.0"
+directory = "libwebp"

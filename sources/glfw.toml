@@ -1,0 +1,7 @@
+version = 1
+
+[[source]]
+name = "glfw"
+repository = "https://github.com/glfw/glfw.git"
+ref = "3.5.1"
+directory = "glfw"
