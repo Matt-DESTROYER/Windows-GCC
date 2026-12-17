@@ -28,10 +28,15 @@ make -j"$jobs" -C "$build/i18n"
 make -j"$jobs" -C "$build/io"
 make -j"$jobs" -C "$build/tools/toolutil"
 
-ln -sf libsicudt.a "$build/stubdata/libicudt.a"
-ln -sf libsicuuc.a "$build/lib/libicuuc.a"
-ln -sf libsicuin.a "$build/lib/libicuin.a"
-ln -sf libsicutu.a "$build/lib/libicutu.a"
+cp "$build/stubdata/libsicudt.a" "$build/stubdata/libicudt.a"
+cp "$build/lib/libsicuuc.a" "$build/lib/libicuuc.a"
+cp "$build/lib/libsicuin.a" "$build/lib/libicuin.a"
+cp "$build/lib/libsicutu.a" "$build/lib/libicutu.a"
+
+test -f "$build/stubdata/libicudt.a"
+test -f "$build/lib/libicuuc.a"
+test -f "$build/lib/libicuin.a"
+test -f "$build/lib/libicutu.a"
 
 make -j"$jobs"
 make install
