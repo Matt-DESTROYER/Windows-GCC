@@ -27,24 +27,6 @@ jobs:
         update: true
         install: mingw-w64-ucrt-x86_64-toolchain
 
-    - name: Collect runtime MSYS2 UCRT DLLs
-      shell: pwsh
-      env:
-        MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
-      run: |
-        $runtime = Join-Path $env:MSYS2_LOCATION "ucrt64/bin"
-        $bin = "./dist/bin"
-
-        if (!(Test-Path $runtime)) {
-          throw "MSYS2 UCRT64 runtime directory not found."
-        }
-
-        New-Item -ItemType Directory -Force $bin | Out-Null
-
-        Get-ChildItem "$runtime/*.dll" | ForEach-Object {
-          Copy-Item $_.FullName $bin -Force
-        }
-
     - name: Download binutils
       uses: actions/download-artifact@v8
       with:
@@ -151,74 +133,36 @@ jobs:
         repository: ${{ github.repository }}
         path: dist/
 
-    - name: Download bzip2
+    - name: Download library artifacts
       uses: actions/download-artifact@v8
       with:
-        name: windows-devkit-bzip2
+        pattern: windows-devkit-*
+        merge-multiple: false
         run-id: ${{ github.event.workflow_run.id }}
         github-token: ${{ secrets.GITHUB_TOKEN }}
         repository: ${{ github.repository }}
-        path: artifacts/bzip2/
-
-    - name: Download XZ
-      uses: actions/download-artifact@v8
-      with:
-        name: windows-devkit-xz
-        run-id: ${{ github.event.workflow_run.id }}
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        repository: ${{ github.repository }}
-        path: artifacts/xz/
-
-    - name: Download LZ4
-      uses: actions/download-artifact@v8
-      with:
-        name: windows-devkit-lz4
-        run-id: ${{ github.event.workflow_run.id }}
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        repository: ${{ github.repository }}
-        path: artifacts/lz4/
-
-    - name: Download xxHash
-      uses: actions/download-artifact@v8
-      with:
-        name: windows-devkit-xxhash
-        run-id: ${{ github.event.workflow_run.id }}
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        repository: ${{ github.repository }}
-        path: artifacts/xxhash/
-
-    - name: Download libdeflate
-      uses: actions/download-artifact@v8
-      with:
-        name: windows-devkit-libdeflate
-        run-id: ${{ github.event.workflow_run.id }}
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        repository: ${{ github.repository }}
-        path: artifacts/libdeflate/
-
-    - name: Download uthash
-      uses: actions/download-artifact@v8
-      with:
-        name: windows-devkit-uthash
-        run-id: ${{ github.event.workflow_run.id }}
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        repository: ${{ github.repository }}
-        path: artifacts/uthash/
+        path: artifacts/
 
     - name: Install additional libraries
       shell: pwsh
       run: |
         $libraries = @(
-          "bzip2",
-          "xz",
-          "lz4",
-          "xxhash",
-          "libdeflate",
-          "uthash"
+          "bzip2", "cjson", "expat", "freetype", "giflib", "glfw",
+          "gmp", "icu", "isl", "jansson", "libcsv", "libdeflate",
+          "libiconv", "libjpeg-turbo", "libogg", "libopus", "libpng",
+          "libtiff", "libvorbis", "libwebp", "libxml2", "libyaml",
+          "lz4", "miniaudio", "mpc", "mpfr", "ncurses", "openal-soft",
+          "openssl", "pugixml", "rapidjson", "sdl3", "simdjson",
+          "sqlite", "tinyxml2", "tomlplusplus", "utf8proc", "uthash",
+          "xxhash", "xz", "yaml-cpp"
         )
 
         foreach ($library in $libraries) {
-          $source = "./artifacts/$library"
+          $source = "./artifacts/windows-devkit-$library"
+
+          if (!(Test-Path $source -PathType Container)) {
+            throw "Missing artifact for $library"
+          }
 
           foreach ($directory in @("bin", "include", "lib")) {
             $from = "$source/$directory"
@@ -230,18 +174,59 @@ jobs:
             }
           }
 
-          $license = if ($library -eq "xz") {
-            "$source/COPYING"
-          } else {
-           "$source/LICENSE"
+          $license = @("$source/LICENSE", "$source/COPYING") |
+            Where-Object { Test-Path $_ -PathType Leaf } |
+            Select-Object -First 1
+
+          if (!$license) {
+            throw "No LICENSE or COPYING file found for $library"
           }
 
-          if (Test-Path $license) {
-            $destination = "./dist/share/licenses/$library"
-            New-Item -ItemType Directory -Force $destination | Out-Null
-            Copy-Item $license "$destination/LICENSE"
+          $destination = "./dist/share/licenses/$library"
+          New-Item -ItemType Directory -Force $destination | Out-Null
+          Copy-Item $license "$destination/LICENSE"
+        }
+
+    - name: Bundle runtime DLLs
+      shell: pwsh
+      env:
+        MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
+      run: |
+        $runtime = Join-Path $env:MSYS2_LOCATION "ucrt64/bin"
+        $objdump = Join-Path $runtime "objdump.exe"
+        $bin = "./dist/bin"
+
+        $queue = New-Object System.Collections.Generic.Queue[string]
+        Get-ChildItem "$bin/*" -Include *.exe, *.dll | ForEach-Object { $queue.Enqueue($_.FullName) }
+
+        $seen = @{}
+        while ($queue.Count -gt 0) {
+          $file = $queue.Dequeue()
+
+          & $objdump -p $file | Select-String 'DLL Name:\s*(\S+)' | ForEach-Object {
+            $dll = $_.Matches[0].Groups[1].Value
+            $key = $dll.ToLower()
+
+            if ($seen.ContainsKey($key)) { return }
+            $seen[$key] = $true
+
+            $target = Join-Path $bin $dll
+            $source = Join-Path $runtime $dll
+
+            if (Test-Path $target) {
+              $queue.Enqueue($target)
+            } elseif (Test-Path $source) {
+              Copy-Item $source $bin
+              $queue.Enqueue($target)
+            }
           }
         }
+
+    - name: Verify bundled toolchain
+      shell: pwsh
+      run: |
+        & "./dist/bin/gcc.exe" --version | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw "Bundled gcc failed to run" }
 
     - name: Verify distribution
       shell: pwsh
