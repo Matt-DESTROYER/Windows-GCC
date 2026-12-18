@@ -197,7 +197,7 @@ jobs:
         $bin = "./dist/bin"
 
         $queue = New-Object System.Collections.Generic.Queue[string]
-        Get-ChildItem "$bin/*" -Include *.exe, *.dll | ForEach-Object { $queue.Enqueue($_.FullName) }
+        Get-ChildItem "./dist" -Recurse -Include *.exe, *.dll | ForEach-Object { $queue.Enqueue($_.FullName) }
 
         $seen = @{}
         while ($queue.Count -gt 0) {
