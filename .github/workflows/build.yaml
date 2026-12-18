@@ -387,7 +387,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'sources/libraries/utility/xxhash.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Fetch GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -464,7 +464,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'sources/libraries/utility/xxhash.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6
@@ -2046,7 +2046,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/sqlite
-        key: windows-sqlite-${{ hashFiles('sources/libraries/data/sqlite.toml', 'scripts/libraries/data/build-sqlite.sh') }}
+        key: windows-sqlite-${{ hashFiles('sources/libraries/data/sqlite.toml', 'scripts/libraries/data/build-sqlite.sh', 'scripts/licenses/sqlite-public-domain.txt', 'scripts/install-license.sh') }}
 
     - name: Fetch SQLite source
       if: steps.sqlite-cache.outputs.cache-hit != 'true'
@@ -2087,7 +2087,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/sqlite
-        key: windows-sqlite-${{ hashFiles('sources/libraries/data/sqlite.toml', 'scripts/libraries/data/build-sqlite.sh') }}
+        key: windows-sqlite-${{ hashFiles('sources/libraries/data/sqlite.toml', 'scripts/libraries/data/build-sqlite.sh', 'scripts/licenses/sqlite-public-domain.txt', 'scripts/install-license.sh') }}
 
     - name: Upload SQLite
       uses: actions/upload-artifact@v6
@@ -2713,7 +2713,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/yaml-cpp
-        key: windows-yaml-cpp-${{ hashFiles('sources/libraries/data/yaml-cpp.toml', 'scripts/libraries/data/build-yaml-cpp.sh') }}
+        key: windows-yaml-cpp-${{ hashFiles('sources/libraries/data/yaml-cpp.toml', 'scripts/libraries/data/build-yaml-cpp.sh', 'patches/yaml-cpp/0001-fix-missing-cstdint-include.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Fetch yaml-cpp source
       if: steps.yaml-cpp-cache.outputs.cache-hit != 'true'
@@ -2755,7 +2755,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/yaml-cpp
-        key: windows-yaml-cpp-${{ hashFiles('sources/libraries/data/yaml-cpp.toml', 'scripts/libraries/data/build-yaml-cpp.sh') }}
+        key: windows-yaml-cpp-${{ hashFiles('sources/libraries/data/yaml-cpp.toml', 'scripts/libraries/data/build-yaml-cpp.sh', 'patches/yaml-cpp/0001-fix-missing-cstdint-include.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Upload yaml-cpp
       uses: actions/upload-artifact@v6
@@ -2980,7 +2980,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/icu
-        key: windows-icu-${{ hashFiles('sources/libraries/text/icu.toml', 'scripts/libraries/text/build-icu.sh') }}
+        key: windows-icu-${{ hashFiles('sources/libraries/text/icu.toml', 'scripts/libraries/text/build-icu.sh', 'patches/icu/0001-fix-feature-test-macro-values.patch', 'scripts/install-license.sh') }}
 
     - name: Fetch ICU source
       if: steps.icu-cache.outputs.cache-hit != 'true'
@@ -3021,7 +3021,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/icu
-        key: windows-icu-${{ hashFiles('sources/libraries/text/icu.toml', 'scripts/libraries/text/build-icu.sh') }}
+        key: windows-icu-${{ hashFiles('sources/libraries/text/icu.toml', 'scripts/libraries/text/build-icu.sh', 'patches/icu/0001-fix-feature-test-macro-values.patch', 'scripts/install-license.sh') }}
 
     - name: Upload ICU
       uses: actions/upload-artifact@v6
@@ -3826,7 +3826,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/dependencies/install/libvorbis
-        key: windows-libvorbis-${{ hashFiles('sources/libraries/audio/libvorbis.toml', 'sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libvorbis.sh', 'scripts/libraries/audio/build-libogg.sh') }}
+        key: windows-libvorbis-${{ hashFiles('sources/libraries/audio/libvorbis.toml', 'sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libvorbis.sh', 'scripts/libraries/audio/build-libogg.sh', 'patches/libvorbis/0001-use-def-files-only-with-msvc.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Fetch libvorbis source
       if: steps.libvorbis-cache.outputs.cache-hit != 'true'
@@ -3875,7 +3875,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/dependencies/install/libvorbis
-        key: windows-libvorbis-${{ hashFiles('sources/libraries/audio/libvorbis.toml', 'sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libvorbis.sh', 'scripts/libraries/audio/build-libogg.sh') }}
+        key: windows-libvorbis-${{ hashFiles('sources/libraries/audio/libvorbis.toml', 'sources/libraries/audio/libogg.toml', 'scripts/libraries/audio/build-libvorbis.sh', 'scripts/libraries/audio/build-libogg.sh', 'patches/libvorbis/0001-use-def-files-only-with-msvc.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Upload libvorbis
       uses: actions/upload-artifact@v6
