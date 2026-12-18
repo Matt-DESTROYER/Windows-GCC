@@ -15,7 +15,8 @@ runs:
         python-version: '3.13'
 
     - name: Restore source cache
-      uses: actions/cache@v6
+      id: source-cache
+      uses: actions/cache/restore@v6
       with:
         path: work/sources
         key: windows-source-${{ hashFiles(inputs.manifest, 'scripts/fetch.py') }}
@@ -26,3 +27,10 @@ runs:
         SOURCE_MANIFEST: ${{ inputs.manifest }}
         PYTHONUNBUFFERED: "1"
       run: python scripts/fetch.py --manifest "$env:SOURCE_MANIFEST"
+
+    - name: Save source cache
+      if: steps.source-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: work/sources
+        key: windows-source-v2-${{ hashFiles(inputs.manifest, 'scripts/fetch.py') }}
