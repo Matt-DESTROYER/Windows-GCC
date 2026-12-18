@@ -376,7 +376,7 @@ jobs:
   # ---------------------------------------------------------------------------
 
   gdb:
-    needs: [gmp, mpfr, zlib, zstd, ncurses, xxhash]
+    needs: [gmp, mpfr, zlib, zstd, ncurses, xxhash, expat]
     runs-on: windows-latest
 
     steps:
@@ -387,7 +387,7 @@ jobs:
       uses: actions/cache/restore@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'sources/libraries/utility/xxhash.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'sources/libraries/utility/xxhash.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch', 'sources/libraries/text/expat.toml', 'scripts/libraries/text/build-expat.sh', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Fetch GDB source
       if: steps.gdb-cache.outputs.cache-hit != 'true'
@@ -464,7 +464,7 @@ jobs:
       uses: actions/cache/save@v6
       with:
         path: build/install/gdb
-        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'sources/libraries/utility/xxhash.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
+        key: windows-gdb-${{ hashFiles('sources/toolchain/gdb.toml', 'sources/toolchain/gmp.toml', 'sources/toolchain/mpfr.toml', 'sources/libraries/compression/zlib.toml', 'sources/libraries/compression/zstd.toml', 'sources/libraries/terminal/ncurses.toml', 'sources/libraries/utility/xxhash.toml', 'scripts/toolchain/build-gdb.sh', 'scripts/toolchain/build-gmp.sh', 'scripts/toolchain/build-mpfr.sh', 'scripts/libraries/compression/build-zlib.sh', 'scripts/libraries/compression/build-zstd.sh', 'scripts/libraries/terminal/build-ncurses.sh', 'scripts/libraries/utility/build-xxhash.sh', 'patches/ncurses/0001-fix-mingw-widechar-handling.patch', 'sources/libraries/text/expat.toml', 'scripts/libraries/text/build-expat.sh', 'scripts/build-cmake-both.sh', 'scripts/install-license.sh') }}
 
     - name: Upload GDB
       uses: actions/upload-artifact@v6

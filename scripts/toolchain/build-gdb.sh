@@ -15,6 +15,9 @@ zlib="$root/build/dependencies/install/zlib"
 zstd="$root/build/dependencies/install/zstd"
 ncurses="$root/build/dependencies/install/ncurses"
 xxhash="$root/build/dependencies/install/xxhash"
+gmp="$root/build/dependencies/install/gmp"
+mpfr="$root/build/dependencies/install/mpfr"
+expat="$root/build/dependencies/install/expat"
 
 mkdir -p "$build"
 cd "$build"
@@ -23,9 +26,9 @@ rm -rf "$stage" "$install"
 
 CFLAGS="-DNCURSES_STATIC" \
 CXXFLAGS="-DNCURSES_STATIC" \
-CPPFLAGS="-DNCURSES_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include -I$xxhash/include" \
-LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -L$xxhash/lib -static -Wl,--allow-multiple-definition" \
-LIBS="-lncursesw -lzstd -lz" \
+CPPFLAGS="-DNCURSES_STATIC -DXML_STATIC -I$ncurses/include/ncursesw -I$ncurses/include -I$zlib/include -I$zstd/include -I$xxhash/include -I$expat/include" \
+LDFLAGS="-L$ncurses/lib -L$zstd/lib -L$zlib/lib -L$xxhash/lib -L$expat/lib -static -Wl,--allow-multiple-definition" \
+LIBS="-lncursesw -lzstd -lz -lexpat" \
 PKG_CONFIG_PATH="$zstd/lib/pkgconfig" \
 MAKEINFO=true \
 "$src/configure" \
@@ -46,8 +49,9 @@ MAKEINFO=true \
 	--with-static-standard-libraries \
 	--with-system-zlib \
 	--with-zstd=yes \
-	--with-gmp="$root/build/dependencies/install/gmp" \
-	--with-mpfr="$root/build/dependencies/install/mpfr" \
+	--with-gmp="$gmp" \
+	--with-mpfr="$mpfr" \
+	--with-expat="$expat" \
 	--with-xxhash=yes \
 	--with-libxxhash-prefix="$xxhash" \
 	--with-libxxhash-type=static \
