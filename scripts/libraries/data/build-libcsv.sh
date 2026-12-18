@@ -20,3 +20,5 @@ jobs="$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
 make -o aclocal.m4 -j"$jobs"
 make install
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

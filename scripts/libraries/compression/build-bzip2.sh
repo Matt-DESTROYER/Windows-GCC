@@ -57,3 +57,5 @@ gcc -O2 -DNDEBUG -D_FILE_OFFSET_BITS=64 \
 
 cp "$src/bzlib.h" "$prefix/include/"
 cp "$src/LICENSE" "$prefix/"
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

@@ -8,3 +8,5 @@ prefix="$root/build/dependencies/install/miniaudio"
 
 mkdir -p "$prefix/include"
 cp "$src/miniaudio.h" "$prefix/include/miniaudio.h"
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

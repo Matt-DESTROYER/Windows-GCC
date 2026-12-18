@@ -22,3 +22,5 @@ perl "$src/Configure" mingw64 \
 
 make -j"$jobs"
 make install_sw
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

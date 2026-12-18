@@ -31,3 +31,5 @@ for kind in static shared; do
 	cmake --build "$build" --parallel "$jobs"
 	cmake --install "$build"
 done
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

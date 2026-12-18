@@ -34,3 +34,6 @@ gcc -O2 -DNDEBUG -DSQLITE_THREADSAFE=1 -DSQLITE_ENABLE_FTS5 \
 	-o "$prefix/bin/sqlite3.dll" "$build/sqlite3.c" \
 	-lws2_32 -lcrypt32 -lbcrypt
 cp "$build/sqlite3.h" "$prefix/include/"
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix" \
+	"$root/licenses/sqlite-public-domain.txt"

@@ -41,3 +41,5 @@ cp "$build/stubdata/libsicudt.a" "$build/stubdata/libicudt.a"
 
 make -j"$jobs"
 make install
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

@@ -23,3 +23,5 @@ cmake -S "$src" -B "$build" \
 
 cmake --build "$build" --parallel
 cmake --install "$build"
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

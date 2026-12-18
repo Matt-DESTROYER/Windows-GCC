@@ -36,4 +36,5 @@ cmake --build "$build/shared" \
 	--parallel "$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 
 cmake --install "$build/shared"
-install -m 644 "$src/LICENSE" "$prefix/LICENSE"
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

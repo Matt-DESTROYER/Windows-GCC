@@ -21,17 +21,4 @@ install -m 644 libgif.a libutil.a libgif.dll.a libutil.dll.a "$prefix/lib/"
 install -m 755 libgif-7.dll libutil-7.dll "$prefix/bin/"
 install -m 644 gif_lib.h "$prefix/include/"
 
-license=""
-for candidate in COPYING LICENSE; do
-	if [ -f "$src/$candidate" ]; then
-		license="$src/$candidate"
-		break
-	fi
-done
-
-if [ -z "$license" ]; then
-	echo "giflib: no COPYING or LICENSE file found in $src" >&2
-	exit 1
-fi
-
-install -m 644 "$license" "$prefix/LICENSE"
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

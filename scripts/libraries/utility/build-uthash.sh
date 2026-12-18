@@ -9,4 +9,5 @@ prefix="$root/build/dependencies/install/uthash"
 mkdir -p "$prefix/include"
 
 cp "$src"/src/*.h "$prefix/include/"
-cp "$src/LICENSE" "$prefix/"
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

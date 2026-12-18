@@ -39,3 +39,5 @@ fi
 
 make -j"$(( $(nproc) / 2 > 0 ? $(nproc) / 2 : 1 ))"
 make install
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"

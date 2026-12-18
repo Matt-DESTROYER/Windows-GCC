@@ -10,3 +10,5 @@ bash "$root/scripts/build-cmake-both.sh" openal-soft "$src" \
 	-DALSOFT_EXAMPLES=OFF \
 	-DALSOFT_UTILS=OFF \
 	-DALSOFT_TESTS=OFF
+
+bash "$root/scripts/install-license.sh" "$src" "$prefix"
