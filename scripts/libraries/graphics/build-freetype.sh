@@ -17,5 +17,3 @@ bash "$root/scripts/build-cmake-both.sh" freetype "$src" \
 	-DPNG_LIBRARY="$png/lib/libpng16.a" \
 	-DFT_DISABLE_HARFBUZZ=ON \
 	-DFT_DISABLE_BROTLI=ON
-
-bash "$root/scripts/install-license.sh" "$src" "$prefix"

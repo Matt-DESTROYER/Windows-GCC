@@ -9,5 +9,3 @@ bash "$root/scripts/build-cmake-both.sh" glfw "$src" \
 	-DGLFW_BUILD_TESTS=OFF \
 	-DGLFW_BUILD_DOCS=OFF \
 	-DGLFW_BUILD_WAYLAND=OFF
-
-bash "$root/scripts/install-license.sh" "$src" "$prefix"
