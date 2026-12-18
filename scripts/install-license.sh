@@ -2,6 +2,8 @@
 # usage: install-license.sh <source-dir> <prefix> [explicit-license-file]
 set -euo pipefail
 
+shopt -s nocaseglob
+
 src="$1"
 prefix="$2"
 license="${3:-}"
@@ -24,4 +26,5 @@ fi
 
 mkdir -p "$prefix"
 install -m 644 "$license" "$prefix/LICENSE"
+
 echo "[license] $(basename "$license") -> $prefix/LICENSE"
