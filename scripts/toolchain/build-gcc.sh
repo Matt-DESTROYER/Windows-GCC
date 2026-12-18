@@ -54,6 +54,7 @@ LDFLAGS="-L$zlib/lib -L$zstd/lib -L$libiconv/lib -static" \
 	--with-mpfr="$mpfr" \
 	--with-mpc="$mpc" \
 	--with-isl="$isl" \
+	--with-zstd="$zstd" \
 	--with-libiconv-prefix="$libiconv" \
 	--with-pkgversion="windows-devkit" \
 	--with-bugurl="https://github.com/Matt-DESTROYER/windows-devkit/issues" \
