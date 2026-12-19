@@ -6,52 +6,49 @@
 
 Windows DevKit is a collection of native Windows development tools, compilers and libraries built from their upstream source code.
 
-The project aims to provide a convenient, self-contained development environment for building native Windows applications without requiring an installed MSYS2 environment.
+The project aims to provide a self-contained development environment for building native Windows applications without requiring an installed MSYS2 environment.
 
-At its core, Windows DevKit provides GCC, MinGW-w64, GNU Binutils, GDB and common build tools. It also includes a growing collection of independently built development libraries covering graphics, audio, image processing, compression, cryptography, data formats and text processing.
+At its core, Windows DevKit provides GCC, MinGW-w64, GNU Binutils, GDB and common build tools. It also provides an extensive collection of development libraries covering graphics, audio, image processing, compression, cryptography, data formats, text processing and more.
 
-All components are built using an automated, dependency-aware GitHub Actions pipeline, with source versions and integrity checks maintained in individual TOML manifests.
+Components are built through an automated GitHub Actions pipeline, with pinned source versions, reproducible build scripts and dependency-aware build jobs.
 
 ## Features
 
 - **Native Windows toolchain** — Native 64-bit Windows development targeting `x86_64-w64-mingw32`.
-- **GCC and G++** — GNU C and C++ compilers, with Fortran support.
+- **GCC** — C, C++ and Fortran compiler support.
 - **MinGW-w64** — Windows headers, system libraries and UCRT runtime.
 - **GNU Binutils** — Assembler, linker, archiver and binary inspection utilities.
 - **GDB** — GNU debugger.
 - **GNU Make** — Build automation.
 - **CMake** — Cross-platform build system, including CTest and CPack.
 - **Ninja** — Fast, lightweight build system.
-- **pkgconf** — pkg-config implementation for discovering library dependencies.
-- **Development libraries** — A growing collection of independently built libraries for application development.
-- **Static and shared libraries** — Both linking options are provided where supported by the individual component.
-- **Built from source** — Components are compiled from their upstream source code.
-- **Pinned sources** — Source versions, revisions and integrity checksums are maintained in TOML manifests.
-- **Automated builds** — Dependency-aware GitHub Actions workflows build, verify and distribute component artifacts.
+- **pkgconf** — pkg-config implementation for dependency discovery.
+- **Development libraries** — A broad collection of libraries for application development.
+- **Static and shared linking** — Independently compiled static and shared libraries where supported.
+- **Header-only libraries** — Useful header-only libraries included alongside compiled libraries.
+- **Built from source** — Components are compiled from upstream source code.
+- **Pinned sources** — Source versions, revisions and integrity checksums maintained in TOML manifests.
+- **Automated builds** — Dependency-aware GitHub Actions workflows with caching and component verification.
 
 ## Included Components
-
-Windows DevKit builds a collection of development tools and supporting libraries.
-
-The following tables describe the components currently included in the build pipeline.
 
 ### Development Toolchain
 
 | Component | Description |
 |---|---|
-| GCC | GNU compiler collection |
+| GCC | GNU Compiler Collection |
 | MinGW-w64 | Windows headers and runtime |
-| GNU Binutils | Assembler, linker and binary utilities |
+| GNU Binutils | Assembler, linker, archiver and binary utilities |
 | GDB | GNU debugger |
 | GNU Make | Build automation |
 
-GCC is configured with the following languages:
+#### GCC Configuration
+
+GCC is built with the following language frontends:
 
 - C
 - C++
 - Fortran
-
-**GCC configuration:**
 
 | Setting | Value |
 |---|---|
@@ -64,7 +61,7 @@ GCC is configured with the following languages:
 | Bootstrap | Disabled |
 | Native host and target | Yes |
 
-The resulting compiler is intended for building native 64-bit Windows applications.
+The resulting compiler targets native 64-bit Windows applications.
 
 ### Build Tools
 
@@ -76,7 +73,7 @@ The resulting compiler is intended for building native 64-bit Windows applicatio
 
 ### Toolchain Dependencies
 
-These libraries provide functionality required by the compiler, debugger and other development tools.
+The following libraries provide functionality required by the compiler and supporting development tools.
 
 | Library | Description |
 |---|---|
@@ -89,10 +86,12 @@ These libraries provide functionality required by the compiler, debugger and oth
 | ncurses | Terminal handling |
 | libiconv | Character-set conversion |
 | OpenSSL | Cryptographic and TLS functionality |
-| Expat | XML parsing |
-| xxHash | Non-cryptographic hashing |
 
-### Compression and Utility Libraries
+## Development Libraries
+
+Windows DevKit includes a collection of independently built libraries that developers can use in their own applications.
+
+### Compression
 
 | Library | Description |
 |---|---|
@@ -102,6 +101,11 @@ These libraries provide functionality required by the compiler, debugger and oth
 | xz | LZMA compression |
 | lz4 | Fast compression |
 | libdeflate | High-performance DEFLATE compression |
+
+### Utility Libraries
+
+| Library | Description |
+|---|---|
 | xxHash | Fast non-cryptographic hashing |
 | uthash | Hash tables for C |
 
@@ -159,20 +163,80 @@ These libraries provide functionality required by the compiler, debugger and oth
 | libvorbis | Vorbis audio codec |
 | libopus | Opus audio codec |
 
-### Library Linking
+## Static and Shared Libraries
 
-Libraries are built according to their individual upstream build systems and capabilities.
+One of the primary goals of Windows DevKit is to provide developers with both static and shared versions of commonly used development libraries.
 
-Where supported, Windows DevKit provides:
+Where supported, libraries are independently compiled in both configurations rather than relying on a single shared build or an import library alone.
 
-- **Static libraries** — `.a` archives that can be linked directly into applications.
-- **Shared libraries** — `.dll` files that can be loaded at runtime.
-- **Import libraries** — `.dll.a` files used when linking against shared libraries.
-- **Headers** — Development headers required by applications.
+### Libraries with Static and Shared Builds
 
-Some components are header-only or provide only the linking formats supported by their upstream projects.
+The following libraries have build configurations for both static and shared binaries:
 
-The build system also installs available upstream license files alongside the corresponding libraries.
+| Library | Static | Shared |
+|---|:---:|:---:|
+| zlib | Yes | Yes |
+| zstd | Yes | Yes |
+| bzip2 | Yes | Yes |
+| xz | Yes | Yes |
+| lz4 | Yes | Yes |
+| libdeflate | Yes | Yes |
+| xxHash | Yes | Yes |
+| SQLite | Yes | Yes |
+| cJSON | Yes | Yes |
+| Jansson | Yes | Yes |
+| simdjson | Yes | Yes |
+| pugixml | Yes | Yes |
+| TinyXML-2 | Yes | Yes |
+| libyaml | Yes | Yes |
+| yaml-cpp | Yes | Yes |
+| Expat | Yes | Yes |
+| libxml2 | Yes | Yes |
+| utf8proc | Yes | Yes |
+| libcsv | Yes | Yes |
+| GLFW | Yes | Yes |
+| SDL3 | Yes | Yes |
+| FreeType | Yes | Yes |
+| libpng | Yes | Yes |
+| libjpeg-turbo | Yes | Yes |
+| libwebp | Yes | Yes |
+| giflib | Yes | Yes |
+| libtiff | Yes | Yes |
+| OpenAL Soft | Yes | Yes |
+| libogg | Yes | Yes |
+| libvorbis | Yes | Yes |
+| libopus | Yes | Yes |
+
+Static and shared builds are installed into the same component prefix, preserving the headers and other development files.
+
+### Other Library Formats
+
+Not every library requires or supports independently compiled static and shared binaries.
+
+| Library | Distribution |
+|---|---|
+| OpenSSL | Shared library build |
+| ncurses | Static library build |
+| ICU | Static library build |
+| RapidJSON | Header-only |
+| toml++ | Header-only |
+| miniaudio | Header-only |
+| uthash | Header-only |
+
+### Library Files
+
+Depending on the individual component, installations can include:
+
+| File | Purpose |
+|---|---|
+| `.h` | Development headers |
+| `.a` | Static library archive |
+| `.dll` | Windows shared library |
+| `.dll.a` | MinGW import library |
+
+Static libraries can be linked directly into executables, while shared libraries can be linked through their import libraries and loaded at runtime.
+
+This allows developers to choose the linking approach appropriate for their applications.
 
 ## Using Windows DevKit
 
@@ -190,7 +254,7 @@ Add the distribution's `bin` directory to your `PATH`:
 C:\Tools\Windows-DevKit\bin
 ```
 
-This allows the included tools to be accessed from PowerShell, Command Prompt and IDEs.
+This makes the included development tools accessible from PowerShell, Command Prompt and IDEs.
 
 ### Verifying the Toolchain
 
@@ -222,7 +286,7 @@ gcc -dumpmachine
 gcc -print-search-dirs
 ```
 
-The expected target is:
+The expected compiler target is:
 
 ```text
 x86_64-w64-mingw32
@@ -268,6 +332,23 @@ g++ hello.cpp -o hello.exe
 .\hello.exe
 ```
 
+### Compiling Fortran
+
+Create `hello.f90`:
+
+```fortran
+program hello
+    print *, "Hello, world!"
+end program hello
+```
+
+Compile and execute:
+
+```powershell
+gfortran hello.f90 -o hello.exe
+.\hello.exe
+```
+
 ### Using CMake
 
 Windows DevKit includes CMake and Ninja.
@@ -292,7 +373,7 @@ CTest and CPack are also included.
 
 Windows DevKit includes `pkgconf.exe` and `pkg-config.exe`.
 
-These tools can retrieve the compiler and linker flags required by libraries that provide `.pc` metadata files.
+These tools allow applications and build systems to discover compiler and linker flags required by libraries that provide `.pc` metadata files.
 
 For example:
 
@@ -300,8 +381,6 @@ For example:
 pkg-config --modversion zlib
 pkg-config --cflags --libs zlib
 ```
-
-This makes it easier for applications and build systems to discover installed development libraries.
 
 ## Building From Source
 
@@ -321,7 +400,7 @@ Automated builds currently use:
 - Python for source fetching and manifest processing.
 - CMake and Ninja where required.
 - GitHub Actions caches for retaining successful build outputs.
-- GitHub Actions workflow artifacts for transferring components between jobs.
+- GitHub Actions artifacts for transferring components between jobs.
 
 MSYS2 is used as the build environment, not as a runtime dependency of the resulting native Windows toolchain.
 
@@ -329,25 +408,31 @@ MSYS2 is used as the build environment, not as a runtime dependency of the resul
 
 The build pipeline contains independent jobs for the toolchain, build utilities and supporting libraries.
 
-The main toolchain follows approximately this dependency structure:
-
-1. **Foundational libraries** — GMP, zlib, zstd and other required dependencies.
-2. **GNU Binutils** — Builds the assembler, linker and binary utilities.
-3. **MinGW-w64 headers** — Builds the Windows development headers.
-4. **MinGW-w64 CRT** — Builds the Windows C runtime against the headers.
-5. **GCC dependencies** — Builds GMP, MPFR, MPC, ISL and other compiler dependencies.
-6. **GCC** — Builds the C, C++ and Fortran compiler.
-7. **GDB** — Builds the GNU debugger and its supporting libraries.
-8. **Build utilities** — Builds Make, CMake, Ninja and pkgconf.
-9. **Supporting libraries** — Builds the additional development libraries.
-
-The pipeline is not strictly sequential.
-
 Components with no dependency relationships can build concurrently, while components requiring other libraries wait for their prerequisites.
+
+The main toolchain follows this dependency structure:
+
+1. Foundational libraries and build dependencies.
+2. GNU Binutils.
+3. MinGW-w64 headers.
+4. MinGW-w64 CRT.
+5. GCC dependencies, including GMP, MPFR, MPC and ISL.
+6. GCC.
+7. GDB.
+8. Build utilities.
+9. Additional development libraries.
+
+Individual library jobs declare their dependencies explicitly.
+
+For example, FreeType depends on zlib and libpng, while libvorbis depends on libogg.
 
 ### Source Management
 
-Upstream sources are defined through individual TOML manifests under `sources/`.
+Upstream sources are defined through individual TOML manifests under:
+
+```text
+sources/
+```
 
 The manifests describe the source repository or download location, selected version or revision, integrity checksum where applicable, and extraction directory.
 
@@ -398,7 +483,12 @@ For example:
 scripts/build-cmake-both.sh
 ```
 
-This helper builds supported CMake-based projects in both shared and static configurations.
+This helper builds supported CMake-based projects twice:
+
+1. A shared library configuration.
+2. A static library configuration.
+
+Both configurations are installed into the same component prefix.
 
 Another helper:
 
@@ -443,7 +533,7 @@ The main build workflow is located at:
 .github/workflows/build.yaml
 ```
 
-It supports two triggers:
+It supports:
 
 - Manual execution through the GitHub Actions interface.
 - Automatic execution when a version tag matching `v*` is pushed.
@@ -451,10 +541,6 @@ It supports two triggers:
 Each component is built independently where possible.
 
 Completed components are uploaded as GitHub Actions workflow artifacts and can be downloaded by dependent jobs.
-
-Manual builds produce component artifacts but do not currently publish a complete standalone distribution.
-
-Release packaging and publication are separate future development tasks.
 
 ### Inspecting the Toolchain
 
@@ -464,7 +550,7 @@ An additional workflow is available at:
 .github/workflows/inspect-toolchain.yaml
 ```
 
-It can be triggered manually to inspect the runner's existing compiler configuration and runtime dependencies.
+It can be triggered manually to inspect compiler configuration and runtime dependencies on a Windows runner.
 
 This is useful for investigating compiler behaviour, Windows runtime requirements and the differences between the host environment and the resulting toolchain.
 
@@ -487,7 +573,8 @@ windows-devkit/
 │   ├── icu/
 │   ├── libvorbis/
 │   ├── make/
-│   └── ncurses/
+│   ├── ncurses/
+│   └── yaml-cpp/
 │
 ├── scripts/
 │   ├── toolchain/
@@ -528,20 +615,23 @@ windows-devkit/
 
 Build outputs, downloaded sources, intermediate files and installed components are generated during the build process and are not maintained as source files in the repository.
 
-## Current Scope
+## Project Scope
 
 Windows DevKit currently focuses on native 64-bit Windows development using GCC, MinGW-w64 and UCRT.
 
 The project aims to provide a useful general-purpose development environment without requiring developers to install and maintain an entire MSYS2 distribution.
 
-Current limitations and exclusions include:
+Current scope includes:
 
-- 32-bit x86 compiler targets.
-- Additional GCC language frontends beyond C, C++ and Fortran.
-- A bundled graphical IDE.
-- A complete Unix-like shell environment.
-- An installed MSYS2 runtime environment.
-- Universal static and shared library support for every component.
+- Native x86-64 Windows development.
+- C, C++ and Fortran compilation.
+- GNU development and debugging tools.
+- Common build systems.
+- Static and shared development libraries.
+- Header-only development libraries.
+- Native Windows application development.
+
+The project does not aim to provide a complete Unix-like environment or a graphical IDE.
 
 Additional development tools and libraries may be introduced as the project evolves.
 
@@ -562,6 +652,7 @@ When contributing, please consider the following:
 - Ensure cache keys account for relevant source definitions, build scripts and patches.
 - Verify that installed components contain their expected headers, libraries and executables.
 - Preserve compatibility with the native Windows x64 UCRT build environment.
+- Provide static and shared configurations where supported and appropriate.
 - Include upstream license information when introducing new components.
 
 ## License
